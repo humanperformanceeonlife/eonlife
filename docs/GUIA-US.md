@@ -375,6 +375,9 @@ sessió o fent la del pla, també només hi passen els blocs que tenen alguna co
 - **Tancament**: RPE de la sessió (1–10) i minuts › la **càrrega** (RPE × minuts, UA) es calcula
   sola; dolor en acabar, observacions i decisió per a la propera sessió. **Marca com a feta**: l'app pregunta
   *«L'ha feta Arnau?»* amb el professional de la sessió ja posat, per confirmar-lo o canviar-lo abans de tancar-la.
+- **Canviar el nom de la sessió** (el que surt al calendari): a dalt de tot, al costat de *Sessió 4*, toca el nom
+  (amb el llapis) o el menú **⋯ › Canvia el nom de la sessió**. Funciona també si la sessió ja està **feta**. És el mateix
+  camp que *Nom / objectiu de la sessió*.
 
 ### Presentar-la al client
 
