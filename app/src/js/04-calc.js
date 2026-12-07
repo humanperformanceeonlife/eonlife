@@ -850,6 +850,18 @@ const Flat = {
     return o;
   },
 
+  // Columnes del lactat de la sessió (Lactate Pro 2): repòs, pic, increment i totes les mesures en text.
+  lactate(s) {
+    const x = Lac.summary(s);
+    return {
+      'Lactat en repòs (mmol/L)': x && x.rest != null ? x.rest : '',
+      'Lactat pic (mmol/L)': x ? x.peak : '',
+      'Lactat pic · moment': x ? Lac.momentLabel(x.peakMoment) : '',
+      'Lactat increment (mmol/L)': x && x.delta != null ? x.delta : '',
+      'Lactat · mesures': x ? x.text : '',
+    };
+  },
+
   session(s, p, settings) {
     const f = s.feedback || {};
     const o = {
@@ -861,6 +873,7 @@ const Flat = {
       'Sessió del pla': U.num(s.planN) ?? '',
       ...Flat.wellness(s.wellness),
       'FC mitjana (bpm)': U.num(f.hrAvg) ?? '', 'FC màxima (bpm)': U.num(f.hrMax) ?? '', 'FC mínima (bpm)': U.num(f.hrMin) ?? '',
+      ...Flat.lactate(s),
       'RPE': U.num(f.rpe) ?? '', 'Durada (min)': U.num(f.duration) ?? '', 'Càrrega (UA)': Calc.sessionLoad(s) ?? '',
       'Dolor post (0-10)': U.num(f.pain) ?? '', 'Observacions': f.notes || '', 'Decisió propera sessió': f.decision || '',
     };

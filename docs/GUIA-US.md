@@ -542,6 +542,34 @@ Dues dades a la fitxa de cada sessió, totes dues per al dia de l'entrenament (n
 
 Tot surt a l'Excel del client (registre de sessions), a la taula de **Sessions** de la Base de dades i a NOE, que ho fa servir com un senyal més, mai com un diagnòstic.
 
+## Lactat (Lactate Pro 2)
+
+Per apuntar el lactat en sang que es mesura amb el **Lactate Pro 2** i seguir la **càrrega interna** del pacient.
+
+1. A la sessió, a la targeta **Lactat** (sota «Freqüència cardíaca»), prem **Afegeix una mesura de lactat**.
+2. Tria el **moment**: *En repòs (abans)*, *Després de l'escalfament*, *En acabar els intervals*, *En acabar la sessió*,
+   *Recuperació 3 min*, *Recuperació 5 min* o *Un altre moment*.
+3. Escriu el valor en **mmol/L** (p. ex. `5,9`) i, si vols, una **nota** amb el treball (p. ex. *6 × 3 min a 300 W*).
+4. Amb **Afegeix una altra mesura** en pots apuntar més a la mateixa sessió (repòs, final dels intervals, recuperació…).
+
+L'app calcula el **pic** (el valor més alt i quan s'ha pres), el valor **en repòs**, l'**increment** i, si hi ha una
+mesura de recuperació, quant ha baixat del pic (**recuperació**, en %). Si el valor és fora del rang de l'aparell
+(0,5–25 mmol/L, «Lo» o «Hi» a la pantalla del Lactate Pro 2), surt un avís.
+
+La zona del pic és **orientativa**: fins a ~2 mmol/L aeròbic suau, de ~2 a ~4 entre llindars, per sobre de ~4 alta
+intensitat i més de ~8 esforç màxim. Els llindars de cada persona només es coneixen amb una prova incremental. El que més
+diu és comparar el mateix pacient amb el **mateix treball**: si per als mateixos intervals el lactat baixa, millora.
+
+On es veu:
+
+- Al **Resum** del pacient, la targeta **Càrrega interna · lactat**: l'última mesura, l'anterior, l'RPE de l'última
+  sessió i la gràfica del pic (i del repòs) de cada sessió, amb línies discontínues a ~2 i ~4 mmol/L.
+- A l'**Informe d'evolució de les sessions**, l'opció **Lactat (mmol/L)** (ve marcada si el pacient en té): mitjana,
+  mínim i màxim, la gràfica, les mitjanes per mesos i setmanes i la columna a la taula sessió a sessió.
+- A la **fitxa de la sessió** feta (al quadre «Com ha anat la sessió»).
+- A l'Excel del client (registre de sessions, columna *Lactat pic*), a la taula de **Sessions** de la Base de dades
+  (columnes de lactat en repòs, pic, moment, increment i totes les mesures) i a NOE.
+
 ## Pla d'entrenament i progrés
 
 Pestanya **Pla i progrés** de la fitxa del client.
@@ -591,7 +619,7 @@ Es pot posar a pantalla completa o desar en PDF.
   i, amb Microsoft 365, es desa a *Informes › Tests* de la carpeta del pacient (el PDF «viu» que fa l'app sola es diu
   `informetests_nomcognoms_01.pdf`, sense data, i aquest té la data: no es trepitgen).
 - **Informe d'evolució de les sessions** (pestanya *Sessions › Informe d'evolució*): l'**RPE**, el **dolor en acabar
-  (EVA)** i el **wellness** que el pacient omple a cada sessió, en un rang de dates (per defecte, els últims 3 mesos).
+  (EVA)** i el **wellness** que el pacient omple a cada sessió (i el **lactat**, si se n'ha mesurat), en un rang de dates (per defecte, els últims 3 mesos).
   Resum amb les mitjanes i si pugen o baixen, la taula de **xifres del període** (sessions, mitjana, mínim, màxim, primera,
   última i tendència), una gràfica de cada dada amb el **valor escrit a cada punt**, opcionalment el wellness pregunta per
   pregunta i la càrrega (RPE × minuts), les mitjanes **per mesos i per setmanes** i la taula sessió a sessió. El PDF (`informeevoluciosessions_…`) es desa a *Sessions › Informes sessions*.

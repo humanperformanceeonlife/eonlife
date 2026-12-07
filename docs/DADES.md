@@ -10,7 +10,7 @@ Les dues versions fan servir la mateixa estructura. A Microsoft 365 és l'Excel
 |---|---|---|
 | `Pacients` | client | Nom, cognoms, tipus de pacient (valoració inicial · membership / bo puntual), professional, estat, objectiu, antecedents, dates IQ i lesió, carpeta del pacient, comentaris del professional, alçada, pes, dominància, nivell d'activitat, esport, professió, disponibilitat, condicions de salut, limitacions per entrenar, medicació, contacte d'emergència… |
 | `Valoracions` | valoració | Una columna per test i costat (`ROM RI maluc D (°)`, `Knee-to-wall E (cm)`, `Força quàdriceps D (N/kg)`, `YBT composite D (%)`, `CMJ millor altura (cm)`, `Squat (puntuació)`…), punts d'atenció i conclusions |
-| `Sessions` | sessió | Data, setmana, nº, professional, objectiu, pla i nº de sessió del pla, son/energia/dolor, RPE, minuts, **càrrega (UA)**, observacions, decisió i un resum de cada bloc (focus, mètode i exercicis) |
+| `Sessions` | sessió | Data, setmana, nº, professional, objectiu, pla i nº de sessió del pla, son/energia/dolor, FC, **lactat** (en repòs, pic, moment del pic, increment i totes les mesures), RPE, minuts, **càrrega (UA)**, observacions, decisió i un resum de cada bloc (focus, mètode i exercicis) |
 | `Registre_exercicis` | exercici de cada sessió | Bloc, subbloc (Bloc 1, Bloc 2…), ordre (4.2), exercici, grup muscular, contracció, posició, lateralitat, material, sèries, reps, càrrega, intensitat, descans, fet i, si s'ha fet servir, l'encoder ADR (V 1a rep, pèrdua de velocitat, potència) i ADR Jumping (altura del salt) |
 | `Biblioteca` | exercici creat o modificat | Els exercicis de base viuen dins l'app; aquí només hi ha els nous o editats (amb la família de progressió i el nivell) |
 | `Plantilles` | plantilla, mètode o pla d'entrenament creat o modificat | Nom, tipus (*Bloc*, *Sessió*, *Mètode* o *Pla*), bloc, exercicis, descripció i client (als plans) |
@@ -81,6 +81,7 @@ app/
     02-catalog.js      protocol de valoració i blocs
     03-library.js      exercicis i plantilles de base
     04-calc.js         càlculs, punts d'atenció i columnes del full
+    04-lactate.js      lactat de la sessió (Lactate Pro 2): resum, zones i punts per a les gràfiques
     05-store.js        dades i desament (Microsoft 365, Google o navegador)
     06-demo.js         clients ficticis per provar
     07-dbcols.js       taules de la pantalla Base de dades

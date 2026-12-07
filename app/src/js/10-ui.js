@@ -50,6 +50,7 @@ const ICONS = {
   expand: html`<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`,
   menu: html`<path d="M4 7h16M4 12h16M4 17h16"/>`,
   note: html`<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/><path d="M8.5 9h7M8.5 12.5h4"/>`,
+  drop: html`<path d="M12 3.2c3.3 4 6 7.4 6 10.6a6 6 0 0 1-12 0c0-3.2 2.7-6.6 6-10.6z"/><path d="M9.2 14.2a2.9 2.9 0 0 0 2.6 2.8"/>`,
   flame: html`<path d="M12 21c-3.9 0-6.5-2.6-6.5-6 0-3.2 2.2-5 3.5-7.5.6 1.7 1.6 2.6 2.6 3 .3-3.1 1.6-5.6 4-7.5.2 3 1.9 4.5 3 6.5.8 1.4 1.4 2.9 1.4 4.5 0 3.9-3 7-8 7z"/>`,
   target: html`<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>`,
   refresh: html`<path d="M20 11a8 8 0 0 0-14.3-4.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.6L20 16"/><path d="M20 20v-4h-4"/>`,

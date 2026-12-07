@@ -55,7 +55,7 @@
   --bad-bg: #FBEBE9;
   --side-d: #8A2F36;
   --side-e: #B8862F;
-  --series-1: #8A2F36; --series-2: #B8862F;
+  --series-1: #8A2F36; --series-2: #B8862F; --series-3: #2F6FB0;
   --blk-mob: #2F6FB0;
   --blk-act: #1E8A5C;
   --blk-pot: #D35A2E;
@@ -113,7 +113,7 @@
     --bad-bg: #3A1D1B;
     --side-d: #C4545C;
     --side-e: #B58A36;
-    --series-1: #D0606A; --series-2: #E6C55A;
+    --series-1: #D0606A; --series-2: #E6C55A; --series-3: #7FB2E5;
     --blk-mob: #4F8BD0;
     --blk-act: #2E9E6E;
     --blk-pot: #D0782C;
@@ -164,7 +164,7 @@
   --bad-bg: #3A1D1B;
   --side-d: #C4545C;
   --side-e: #B58A36;
-  --series-1: #D0606A; --series-2: #E6C55A;
+  --series-1: #D0606A; --series-2: #E6C55A; --series-3: #7FB2E5;
   --blk-mob: #4F8BD0;
   --blk-act: #2E9E6E;
   --blk-pot: #D0782C;
@@ -1842,6 +1842,18 @@ tfoot .rpc { font-size: 14px; }
 .hr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .hr-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 12px 18px; align-items: end; margin-bottom: 8px; }
 .hr-card .hint.warn { margin: 6px 0; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid color-mix(in srgb, var(--bad, #B3261E) 45%, var(--line)); }
+
+/* Lactat (Lactate Pro 2) */
+.lac-card .card-head .h2 { display: flex; align-items: center; gap: 8px; }
+.lac-closed .card-head { margin-bottom: 4px; }
+.lac-rows { display: grid; gap: 8px; margin-bottom: 8px; }
+.lac-row { display: grid; grid-template-columns: minmax(170px, 1.2fr) 160px minmax(160px, 1.6fr) auto; gap: 8px 14px; align-items: end; }
+.lac-row .field { margin: 0; }
+.lac-row .input-num { padding-right: 62px; }
+.lac-del { padding-bottom: 2px; }
+.lac-warn { grid-column: 1 / -1; margin: 0; }
+.lac-sum { margin: 10px 0 6px; }
+@media (max-width: 640px) { .lac-row { grid-template-columns: 1fr 1fr auto; } .lac-row > .field:nth-child(3) { grid-column: 1 / -1; grid-row: 2; } }
 
 .hrva, .hrva-add { margin: 0 0 14px; }
 .hrva { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
@@ -4333,7 +4345,7 @@ var qrcode = function() {
 <script>window.EON_UPDATE = true;
 window.EON_NO_DEMO = true;
 window.EON_AI = '../ai/';
-window.EON_BUILD = "2026-12-07 10:58";
+window.EON_BUILD = "2026-12-07 11:51";
 /* ── 01-util.js ── */
 /* EON Life · utilitats generals (dates, números, text, fitxers). */
 'use strict';
@@ -7692,6 +7704,18 @@ const Flat = {
     return o;
   },
 
+  // Columnes del lactat de la sessió (Lactate Pro 2): repòs, pic, increment i totes les mesures en text.
+  lactate(s) {
+    const x = Lac.summary(s);
+    return {
+      'Lactat en repòs (mmol/L)': x && x.rest != null ? x.rest : '',
+      'Lactat pic (mmol/L)': x ? x.peak : '',
+      'Lactat pic · moment': x ? Lac.momentLabel(x.peakMoment) : '',
+      'Lactat increment (mmol/L)': x && x.delta != null ? x.delta : '',
+      'Lactat · mesures': x ? x.text : '',
+    };
+  },
+
   session(s, p, settings) {
     const f = s.feedback || {};
     const o = {
@@ -7703,6 +7727,7 @@ const Flat = {
       'Sessió del pla': U.num(s.planN) ?? '',
       ...Flat.wellness(s.wellness),
       'FC mitjana (bpm)': U.num(f.hrAvg) ?? '', 'FC màxima (bpm)': U.num(f.hrMax) ?? '', 'FC mínima (bpm)': U.num(f.hrMin) ?? '',
+      ...Flat.lactate(s),
       'RPE': U.num(f.rpe) ?? '', 'Durada (min)': U.num(f.duration) ?? '', 'Càrrega (UA)': Calc.sessionLoad(s) ?? '',
       'Dolor post (0-10)': U.num(f.pain) ?? '', 'Observacions': f.notes || '', 'Decisió propera sessió': f.decision || '',
     };
@@ -7992,7 +8017,7 @@ const Evol = {
     return out;
   },
 
-  // Sessions amb alguna dada del pacient (RPE, dolor o wellness) dins del rang.
+  // Sessions amb alguna dada del pacient (RPE, dolor, wellness o lactat) dins del rang.
   sessions(sessions, { from = '', to = '' } = {}) {
     const rows = [];
     for (const s of U.sortBy((sessions || []).filter((x) => Evol.inRange(x.date, from, to)), (x) => `${x.date}#${String(U.num(x.number) || 0).padStart(4, '0')}`)) {
@@ -8004,8 +8029,9 @@ const Evol = {
         rpe: U.num(f.rpe), pain: U.num(f.pain), duration: U.num(f.duration), load: Calc.sessionLoad(s),
         wellness: wl && wl.total != null ? wl.total : null, wellnessAvg: wl ? wl.avg : null,
         items: Object.fromEntries(WELLNESS.map((q) => [q.k, U.num(w[q.k])])),
+        lactate: (Lac.summary(s) || {}).peak ?? null, lactateRest: (Lac.summary(s) || {}).rest ?? null,
       };
-      if (row.rpe != null || row.pain != null || wl) rows.push(row);
+      if (row.rpe != null || row.pain != null || wl || row.lactate != null) rows.push(row);
     }
     const stat = (k) => {
       const vals = rows.map((r) => r[k]).filter((x) => x != null);
@@ -8018,7 +8044,7 @@ const Evol = {
         trend: vals.length >= 4 ? avg(vals.slice(half)) - avg(vals.slice(0, half)) : null,
       };
     };
-    return { rows, rpe: stat('rpe'), pain: stat('pain'), wellness: stat('wellness'), load: stat('load'),
+    return { rows, rpe: stat('rpe'), pain: stat('pain'), wellness: stat('wellness'), load: stat('load'), lactate: stat('lactate'),
       weeks: Evol.groups(rows, 'week'), months: Evol.groups(rows, 'month') };
   },
 
@@ -8035,6 +8061,7 @@ const Evol = {
     return [...map.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([key, list]) => ({
       key, n: list.length, rpe: avg(vals(list, 'rpe')), pain: avg(vals(list, 'pain')), wellness: avg(vals(list, 'wellness')),
       load: vals(list, 'load').length ? vals(list, 'load').reduce((a, b) => a + b, 0) : null,
+      lactate: avg(vals(list, 'lactate')),
     }));
   },
 };
@@ -8473,6 +8500,90 @@ const HR = {
     return (sessions || []).map((s) => ({ date: s.date, rmssd: U.num((s.wellness || {})[key]) })).filter((p) => p.rmssd != null);
   },
 
+};
+
+
+/* ── 04-lactate.js ── */
+/* EON Life · lactat en sang (mmol/L) mesurat amb el Lactate Pro 2 (o un altre lactatòmetre) a la sessió.
+   Cada sessió pot tenir diverses mesures (en repòs, en acabar els intervals, a la recuperació…), a
+   s.feedback.lactate = [{ k, moment, mmol, note }]. Només càlculs, sense pantalla. */
+
+const LACTATE_MOMENTS = [
+  { v: 'rest', label: 'En repòs (abans)' },
+  { v: 'warm', label: 'Després de l\'escalfament' },
+  { v: 'int', label: 'En acabar els intervals' },
+  { v: 'end', label: 'En acabar la sessió' },
+  { v: 'rec3', label: 'Recuperació 3 min' },
+  { v: 'rec5', label: 'Recuperació 5 min' },
+  { v: 'other', label: 'Un altre moment' },
+];
+
+// Zones orientatives (valors de referència habituals: ~2 mmol/L primer llindar, ~4 mmol/L segon llindar). Els llindars
+// de cada persona només es saben amb una prova incremental.
+const LACTATE_ZONES = [
+  { max: 2, tone: 'ok', label: 'Aeròbic suau', text: 'per sota del primer llindar (~2 mmol/L)' },
+  { max: 4, tone: 'neutral', label: 'Entre llindars', text: 'entre ~2 i ~4 mmol/L' },
+  { max: 8, tone: 'warn', label: 'Per sobre del llindar', text: 'per sobre de ~4 mmol/L: alta intensitat' },
+  { max: Infinity, tone: 'bad', label: 'Molt alt', text: 'més de 8 mmol/L: esforç glucolític màxim' },
+];
+
+const Lac = {
+  // Rang de lectura del Lactate Pro 2: per sota surt «Lo» i per sobre, «Hi».
+  MIN: 0.5, MAX: 25,
+
+  momentLabel(v) { return (LACTATE_MOMENTS.find((m) => m.v === v) || {}).label || 'Mesura'; },
+
+  // Mesures vàlides d'una sessió (amb valor numèric), en l'ordre en què es van apuntar.
+  list(s) {
+    const raw = ((s && s.feedback) || {}).lactate;
+    return (Array.isArray(raw) ? raw : []).map((x) => ({ ...x, v: U.num(x && x.mmol) })).filter((x) => x.v != null && x.v > 0);
+  },
+
+  // Avís si el valor és fora del rang de l'aparell (null si és correcte o buit).
+  check(mmol) {
+    const v = U.num(mmol);
+    if (v == null) return null;
+    if (v < Lac.MIN) return `El Lactate Pro 2 no llegeix per sota de ${U.fmt(Lac.MIN, 1)} mmol/L (surt «Lo»).`;
+    if (v > Lac.MAX) return `El Lactate Pro 2 no llegeix per sobre de ${U.fmt(Lac.MAX, 0)} mmol/L (surt «Hi»). Revisa el valor.`;
+    return null;
+  },
+
+  zone(mmol) {
+    const v = U.num(mmol);
+    if (v == null) return null;
+    return LACTATE_ZONES.find((z) => v < z.max) || LACTATE_ZONES[LACTATE_ZONES.length - 1];
+  },
+
+  // Resum d'una sessió: repòs (la primera mesura en repòs), pic (el valor més alt i quan), la diferència i el detall.
+  summary(s) {
+    const list = Lac.list(s);
+    if (!list.length) return null;
+    const rest = list.find((x) => x.moment === 'rest');
+    const peak = list.reduce((a, b) => (b.v > a.v ? b : a));
+    const recs = list.filter((x) => x.moment === 'rec3' || x.moment === 'rec5');
+    const lastRec = recs[recs.length - 1];
+    return {
+      n: list.length,
+      rest: rest ? rest.v : null,
+      peak: peak.v, peakMoment: peak.moment,
+      delta: rest && peak !== rest ? Math.round((peak.v - rest.v) * 10) / 10 : null,
+      // Recuperació: quant baixa del pic a l'última mesura de recuperació (en %).
+      clearance: lastRec && lastRec !== peak && peak.v > 0 ? Math.round(((peak.v - lastRec.v) / peak.v) * 100) : null,
+      zone: Lac.zone(peak.v),
+      text: list.map((x) => `${Lac.momentLabel(x.moment)}${x.note ? ` (${x.note})` : ''}: ${U.fmt(x.v, 1)}`).join(' · '),
+    };
+  },
+
+  // Una fila per sessió amb lactat: data, pic, repòs, RPE i càrrega (per a les gràfiques de càrrega interna).
+  points(sessions) {
+    return U.sortBy((sessions || []).filter((s) => s && s.date), 'date').map((s) => {
+      const sm = Lac.summary(s);
+      if (!sm) return null;
+      const f = s.feedback || {};
+      return { id: s.id, date: s.date, number: s.number, goal: s.goal || '', peak: sm.peak, rest: sm.rest, peakMoment: sm.peakMoment,
+        delta: sm.delta, rpe: U.num(f.rpe), load: Calc.sessionLoad(s), hr: U.num(f.hrAvg), zone: sm.zone };
+    }).filter(Boolean);
+  },
 };
 
 
@@ -9569,7 +9680,7 @@ function makeDemoData() {
     const s = { id: U.uid('S'), patientId: pid, date, number: numbers[pid], professional: prof, goal, pillar: '',
       status: done ? 'feta' : 'planificada',
       wellness: done ? { fatigue: String(fb.energy || 4), sleep: String(fb.sleep || 4), soreness: String(fb.painPre ? 3 : 4), stress: '4', mood: String(fb.energy >= 4 ? 4 : 3) } : {},
-      blocks: blocks(spec), feedback: done ? { rpe: String(fb.rpe), duration: String(fb.min), pain: String(fb.pain || 0), notes: fb.notes || '', decision: fb.decision || '' } : {},
+      blocks: blocks(spec), feedback: done ? { rpe: String(fb.rpe), duration: String(fb.min), pain: String(fb.pain || 0), notes: fb.notes || '', decision: fb.decision || '', ...(fb.lactate ? { lactate: fb.lactate.map(([moment, mmol, note]) => ({ k: U.uid('L'), moment, mmol: String(mmol), note: note || '' })) } : {}) } : {},
       createdAt: `${date}T08:00:00.000Z` };
     if (done) for (const b of s.blocks) for (const it of b.items) it.done = true;
     db.sessions[s.id] = s;
@@ -9609,6 +9720,9 @@ function makeDemoData() {
           sleep: 3 + ((k + w) % 3), energy: 3 + (k % 3), painPre: pain >= 2 ? 1 : 0,
           notes: kneeDay && w === 1 ? 'Molèstia lleu al genoll dret en el split squat (2/10). Es redueix recorregut.' : deload ? 'Setmana de descàrrega.' : '',
           decision: kneeDay ? `Pujar a ${U.fmt(sq + 1.5)} kg al back squat si manté RIR 2.` : 'Mantenir càrregues i prioritzar la tècnica de l\'RDL.',
+          // Dia de maluc (no de descàrrega), a partir de la 3a setmana: intervals a la bicicleta en acabar i lactat amb el
+          // Lactate Pro 2; per al mateix treball, el pic baixa a mesura que millora.
+          lactate: !kneeDay && !deload && w >= 2 ? [['rest', U.round(1.1 + (w % 3) * 0.1, 1)], ['int', U.round(6.9 - (w - 2) * 0.22, 1), '6 × 2 min a la bici'], ['rec3', U.round(5.2 - (w - 2) * 0.25, 1)]] : null,
         });
       }
       k++;
@@ -9982,6 +10096,7 @@ const DB = (() => {
       { id: 'hrva', group: 'Wellness', label: 'HRV en repòs', unit: 'ms', kind: 'num', dec: 0, get: (r) => num((r.s.wellness || {}).hrvA) },
       { id: 'hravg', group: 'Tancament', label: 'FC mitjana', unit: 'bpm', kind: 'num', dec: 0, get: (r) => num((r.s.feedback || {}).hrAvg) },
       { id: 'hrmax', group: 'Tancament', label: 'FC màx.', unit: 'bpm', kind: 'num', dec: 0, get: (r) => num((r.s.feedback || {}).hrMax) },
+      { id: 'lacpeak', group: 'Tancament', label: 'Lactat pic', unit: 'mmol/L', kind: 'num', dec: 1, get: (r) => { const x = Lac.summary(r.s); return x ? x.peak : null; }, tone: (r, v) => (v != null && v >= 8 ? 'bad' : '') },
       { id: 'rpe', group: 'Tancament', label: 'RPE', kind: 'num', dec: 0, get: (r) => num((r.s.feedback || {}).rpe) },
       { id: 'min', group: 'Tancament', label: 'Minuts', kind: 'num', dec: 0, get: (r) => num((r.s.feedback || {}).duration) },
       { id: 'load', group: 'Tancament', label: 'Càrrega', unit: 'UA', kind: 'num', dec: 0, get: (r) => Calc.sessionLoad(r.s) },
@@ -12348,7 +12463,7 @@ const ExcelClient = (() => {
 
   // ── Registre: una fila per sessió ──
   function registerSheet(ws, { p, rows, plans, where }) {
-    const cols = [['Data', 11], ['Setmana', 11], ['Mes', 9], ['Sessió', 10], ['Estat', 15], ['Objectiu', 36], ['Professional', 16], ['Pla', 24], ['S del pla', 8], ['RPE', 7], ['Durada (min)', 10], ['Càrrega (UA)', 11], ['Dolor (EVA)', 8], ['Wellness (/25)', 10], ['Exercicis', 9], ['Fets', 7], ['Detall', 11], ['FC mitjana (bpm)', 12], ['HRV en repòs (ms)', 12]];
+    const cols = [['Data', 11], ['Setmana', 11], ['Mes', 9], ['Sessió', 10], ['Estat', 15], ['Objectiu', 36], ['Professional', 16], ['Pla', 24], ['S del pla', 8], ['RPE', 7], ['Durada (min)', 10], ['Càrrega (UA)', 11], ['Dolor (EVA)', 8], ['Wellness (/25)', 10], ['Exercicis', 9], ['Fets', 7], ['Detall', 11], ['FC mitjana (bpm)', 12], ['HRV en repòs (ms)', 12], ['Lactat pic (mmol/L)', 12]];
     ws.cols(cols.map((c) => c[1]));
     let r = xlTitle(ws, `Registre de sessions · ${U.fullName(p)}`, 'Una fila per sessió: filtra i ordena com vulguis (les dades són les de l\'app).', cols.length);
     ws.freeze(r + 1, 3);
@@ -12380,6 +12495,8 @@ const ExcelClient = (() => {
       if (at) { ws.set(r, 17, at.sheet, [XS.cell, XS.link]); ws.link(r, 17, xlGo(at.sheet, at.r, at.c), 'Vés a la sessió al full del mes'); } else ws.set(r, 17, '', XS.cell);
       ws.set(r, 18, U.num((s.feedback || {}).hrAvg) ?? '', [XS.cell, { fmt: '0' }]);
       ws.set(r, 19, U.num((s.wellness || {}).hrvA) ?? '', [XS.cell, { fmt: '0.0' }]);
+      const lac = Lac.summary(s);
+      ws.set(r, 20, lac ? lac.peak : '', [XS.cell, { fmt: '0.0', fill: lac && lac.peak >= 8 ? XL_C.RED : lac && lac.peak >= 4 ? XL_C.AMB : null }]);
       r++;
     }
     // La taula es pot ordenar (a un full protegit, Excel només ordena cel·les desbloquejades); la resta del full queda protegida.
@@ -14791,6 +14908,7 @@ Parles sempre en català (oral, clar i proper, amb tractament de "tu" amb l'equi
 **Progressió simple**: si es completen totes les sèries al màxim del rang de repeticions amb RIR ≥ 2, pujar la càrrega un 2–10 % (regla del «2 per 2» en tècnica estable). Quan una variant fàcil ja és massa fàcil, passar al següent nivell de la família de progressió de la biblioteca.
 **Potència**: sèries curtes (1–5 repeticions) amb màxima intenció i descans complet (2–5 min), amb càrrega lleugera–moderada (~0–60 % 1RM segons l'exercici) o llançaments i salts. Es fa al principi de la sessió, amb el sistema nerviós fresc. Pliometria (contactes de peu per sessió, orientatiu): principiant 60–100, intermedi 100–120, avançat 120–200; progressar de salts amb aterratge controlat a reactius i unilaterals; no abans d'una base de força i control d'aterratge.
 **FC i HRV**: a cada sessió l'app pot tenir la FC mitjana/màxima (strap) i, opcionalment, l'HRV en repòs en arribar (RMSSD en ms, mesura curta amb strap). L'HRV només es compara amb el mateix pacient i el mateix mètode; una HRV clarament per sota del seu normal (cal una base d'unes 7 mesures), juntament amb un wellness baix, suggereix reduir volum o intensitat aquell dia — és un senyal, no un diagnòstic. Una sola mesura mai decideix res.
+**Lactat (Lactate Pro 2)**: a cada sessió hi pot haver mesures de lactat en sang (mmol/L) amb el moment (en repòs, en acabar els intervals, recuperació 3–5 min…). En repòs sol ser ~0,5–2 mmol/L. Referències orientatives del pic: fins a ~2 mmol/L aeròbic suau, ~2–4 entre llindars, per sobre de ~4 alta intensitat i més de ~8 esforç glucolític màxim; els llindars de cada persona només es coneixen amb una prova incremental. Compara sempre el mateix pacient amb un treball semblant (mateixos intervals): si per al mateix treball el lactat baixa, la capacitat aeròbica millora; si puja amb RPE alt, pot haver-hi fatiga. Una baixada ràpida del pic a la recuperació indica bona capacitat de recuperació.
 **Velocitat (VBT)**: amb encoder, una pèrdua de velocitat del 10–20 % dins de la sèrie manté la qualitat de potència; 20–30 % ja és més estímul d'hipertròfia/fatiga. Velocitats de referència orientatives: ≥ 1,0 m/s potència; 0,75 m/s força-velocitat; 0,5 m/s força màxima.
 **Perfil càrrega-velocitat (ADR Encoder)**: 4–6 càrregues creixents (la primera ~1 m/s i l'última cap a 0,5–0,6 m/s, sense arribar a la fallada), 2 repeticions a les lleugeres i 1–2 a les pesades, descans de 2–4 min i màxima intenció a la fase concèntrica. Amb la velocitat mitjana de cada càrrega es dibuixa una recta (la velocitat baixa linealment amb la càrrega): la 1RM s'estima a la velocitat mínima de l'exercici (squat ~0,30 m/s en homes i ~0,25 en dones, press banca ~0,17, pes mort ~0,15, hip thrust ~0,25; valors orientatius). R² ≥ 0,95 és un bon ajust; amb 2 punts és orientatiu i si totes les càrregues són lleugeres l'estimació extrapola molt. En un re-test, la recta que es desplaça cap a la dreta és millora de força. És una estimació: no substitueix una prova directa quan cal la 1RM exacta, i no es compara entre exercicis ni equips (Smith o barra lliure).
 **Dades de l'ADR a l'app**: l'app de l'ADR exporta els entrenaments a CSV (o Excel). A EON, el botó «Importa de l'ADR» llegeix el fitxer (persona pel nom, exercici, dia, velocitat mitjana/propulsiva/de pic) i el passa al perfil càrrega-velocitat de la valoració, a les sèries d'encoder d'una sessió o als salts de l'ADR Jumping; de cada càrrega es pot quedar la repetició més ràpida (recomanació de l'ADR) o totes. Si no reconeix columnes, es poden assignar a mà.
@@ -15134,7 +15252,8 @@ const NoeTools = (() => {
   // ── Ajudes de lectura ──
   const enc = (ctx, t) => (ctx.privacy ? ctx.ps.encode(str(t)) : str(t));
   const pat = (ctx, arg) => { const r = ctx.ps.resolve(arg); return r.error ? { err: r } : { pid: r.pid, p: Store.get('patients', r.pid) }; };
-  const feedbackOf = (s) => { const f = s.feedback || {}; return compact({ rpe: U.num(f.rpe), eva: U.num(f.pain), durada_min: U.num(f.duration), wellness: (Calc.wellness(s.wellness) || {}).total, hrv_repos_ms: U.num((s.wellness || {}).hrvA), fc_mitjana_bpm: U.num(f.hrAvg), fc_max_bpm: U.num(f.hrMax) }); };
+  const feedbackOf = (s) => { const f = s.feedback || {}; return compact({ rpe: U.num(f.rpe), eva: U.num(f.pain), durada_min: U.num(f.duration), wellness: (Calc.wellness(s.wellness) || {}).total, hrv_repos_ms: U.num((s.wellness || {}).hrvA), fc_mitjana_bpm: U.num(f.hrAvg), fc_max_bpm: U.num(f.hrMax), ...lacOf(s) }); };
+  const lacOf = (s) => { const x = Lac.summary(s); return x ? { lactat_pic_mmol: x.peak, lactat_pic_moment: Lac.momentLabel(x.peakMoment), lactat_repos_mmol: x.rest ?? '' } : {}; };
 
   function itemOut(it) {
     return compact({ id: it.id, exercici_id: it.exId, nom: it.name, series: it.sets, repeticions: it.reps, carrega: Calc.load(it.load), intensitat: it.intensity, descans: it.rest, tempo: it.tempo, material: it.material, nota: short(it.note, 120), fet: it.done ? true : '' });
@@ -15973,6 +16092,7 @@ const ICONS = {
   expand: html`<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`,
   menu: html`<path d="M4 7h16M4 12h16M4 17h16"/>`,
   note: html`<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/><path d="M8.5 9h7M8.5 12.5h4"/>`,
+  drop: html`<path d="M12 3.2c3.3 4 6 7.4 6 10.6a6 6 0 0 1-12 0c0-3.2 2.7-6.6 6-10.6z"/><path d="M9.2 14.2a2.9 2.9 0 0 0 2.6 2.8"/>`,
   flame: html`<path d="M12 21c-3.9 0-6.5-2.6-6.5-6 0-3.2 2.2-5 3.5-7.5.6 1.7 1.6 2.6 2.6 3 .3-3.1 1.6-5.6 4-7.5.2 3 1.9 4.5 3 6.5.8 1.4 1.4 2.9 1.4 4.5 0 3.9-3 7-8 7z"/>`,
   target: html`<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>`,
   refresh: html`<path d="M20 11a8 8 0 0 0-14.3-4.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.6L20 16"/><path d="M20 20v-4h-4"/>`,
@@ -16594,7 +16714,8 @@ function Legend({ items }) {
 // Evolució en el temps (una o dues sèries: p. ex. dreta i esquerra).
 // yMin / yMax: escala fixa (p. ex. RPE 0–10). L'SVG s'escala amb el contenidor (PDF de l'informe).
 // pointLabels: el valor escrit sobre cada punt (per llegir-lo exacte a l'informe i al PDF).
-function LineChart({ series, unit = '', height = 220, decimals = 1, ariaLabel, yMin, yMax, pointLabels }) {
+// refs: línies de referència horitzontals discontínues [{ y, label }] (p. ex. els llindars de lactat de 2 i 4 mmol/L).
+function LineChart({ series, unit = '', height = 220, decimals = 1, ariaLabel, yMin, yMax, pointLabels, refs = [] }) {
   const [ref, W] = useWidth();
   const [hover, setHover] = useState(null);
   const col = useCssColors(ref, ['--grid', '--axis', '--ink', '--ink-2', '--surface', '--line-2', ...series.map((s) => (/^var\((--[\w-]+)\)$/.exec(s.color) || [])[1]).filter(Boolean)]);
@@ -16639,6 +16760,8 @@ function LineChart({ series, unit = '', height = 220, decimals = 1, ariaLabel, y
       ${ticks.map((t) => html`<g><line x1=${padL} x2=${padL + iw} y1=${sy(t)} y2=${sy(t)} class="grid" stroke=${col('var(--grid)')} stroke-width="1" />
         <text x=${padL - 8} y=${sy(t) + 4} text-anchor="end" class="axis" fill=${col('var(--axis)')} font-size="11.5">${fmtY(t)}</text></g>`)}
       ${xLabels.map((t) => html`<text x=${sx(t)} y=${H - 8} text-anchor="middle" class="axis" fill=${col('var(--axis)')} font-size="11.5">${U.fmtDateShort(t)}${times.length > 1 && U.parse(times[0]).getFullYear() !== U.parse(times[times.length - 1]).getFullYear() ? ` ${t.slice(2, 4)}` : ''}</text>`)}
+      ${refs.filter((r) => r.y >= lo && r.y <= hi).map((r) => html`<g class="chart-ref"><line x1=${padL} x2=${padL + iw} y1=${sy(r.y)} y2=${sy(r.y)} stroke=${col('var(--axis)')} stroke-width="1" stroke-dasharray="5 4" />
+        ${r.label && html`<text x=${padL + 4} y=${sy(r.y) - 4} fill=${col('var(--axis)')} font-size="10.5">${r.label}</text>`}</g>`)}
       ${hover && html`<line x1=${hx} x2=${hx} y1=${padT} y2=${padT + ih} class="crosshair" />`}
       ${clean.map((s) => html`<g>
         <path d=${s.points.map((p, i) => `${i ? 'L' : 'M'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join('')} fill="none" stroke=${col(s.color)} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
@@ -21546,6 +21669,7 @@ function PatientSummary({ p, sessions, assessments }) {
     </div>
   </section>
   ${sessions.some((x) => x.feedback && (x.feedback.rpe || x.feedback.pain)) && html`<${RpeEvaCard} p=${p} sessions=${sessions} />`}
+  <${LactateTrendCard} p=${p} sessions=${sessions} />
   <div class="grid-2">
     <section class="card">
       <div class="card-head"><h2 class="h2">Propera sessió</h2>
@@ -23441,6 +23565,91 @@ function KinventImport({ file, a, p, upd, onClose }) {
 }
 
 
+/* ── 23-lactate.js ── */
+/* EON Life · targeta «Lactat» de la sessió: les mesures del Lactate Pro 2 (mmol/L), cadascuna amb el moment en què
+   s'ha pres (en repòs, en acabar els intervals, a la recuperació…) i una nota opcional (p. ex. «6 × 3 min a 300 W»).
+   Es desen a s.feedback.lactate; els càlculs són a 04-lactate.js. */
+
+function LactateCard({ session, onSet }) {
+  const list = Array.isArray((session.feedback || {}).lactate) ? session.feedback.lactate : [];
+  const [open, setOpen] = useState(list.length > 0);
+  const sm = Lac.summary(session);
+  const save = (next) => onSet('lactate', next);
+  const add = () => {
+    const used = new Set(list.map((x) => x.moment));
+    const moment = !list.length ? 'int' : ['rest', 'int', 'rec3', 'rec5', 'end'].find((m) => !used.has(m)) || 'other';
+    save([...list, { k: U.uid('L'), moment, mmol: '', note: '' }]);
+    setOpen(true);
+  };
+  const edit = (k, field) => (v) => save(list.map((x) => (x.k === k ? { ...x, [field]: v } : x)));
+  const remove = (k) => save(list.filter((x) => x.k !== k));
+
+  if (!open && !list.length) {
+    return html`<section class="card lac-card lac-closed" id="se-lac">
+      <div class="card-head"><h2 class="h2"><${Icon} name="drop" size=${18} /> Lactat</h2>
+        <${Btn} icon="plus" onClick=${add}>Afegeix una mesura de lactat</${Btn}></div>
+      <p class="muted small">Opcional. Per apuntar les lectures del Lactate Pro 2 (mmol/L) i veure'n l'evolució a la càrrega interna del pacient.</p>
+    </section>`;
+  }
+  return html`<section class="card lac-card" id="se-lac">
+    <div class="card-head"><h2 class="h2"><${Icon} name="drop" size=${18} /> Lactat</h2>
+      ${sm && html`<${Pill} tone=${sm.zone.tone}>${U.fmt(sm.peak, 1)} mmol/L · ${sm.zone.label.toLowerCase()}</${Pill}>`}</div>
+    <div class="lac-rows">
+      ${list.map((x, i) => {
+        const warn = Lac.check(x.mmol);
+        return html`<div class="lac-row" key=${x.k}>
+          <${Field} label=${i === 0 ? 'Moment' : ''} id=${`lac-m-${x.k}`}>
+            <${Select} id=${`lac-m-${x.k}`} value=${x.moment} onValue=${edit(x.k, 'moment')} options=${LACTATE_MOMENTS} ariaLabel="Moment de la mesura" />
+          </${Field}>
+          <${Field} label=${i === 0 ? 'Lactat' : ''} id=${`lac-v-${x.k}`}>
+            <${NumInput} id=${`lac-v-${x.k}`} value=${x.mmol} onValue=${edit(x.k, 'mmol')} unit="mmol/L" wide=${true} ariaLabel="Lactat (mmol/L)" />
+          </${Field}>
+          <${Field} label=${i === 0 ? 'Nota (opcional)' : ''} id=${`lac-n-${x.k}`}>
+            <${TextInput} id=${`lac-n-${x.k}`} value=${x.note} onValue=${edit(x.k, 'note')} placeholder="p. ex. 6 × 3 min a 300 W" />
+          </${Field}>
+          <div class="lac-del"><${Btn} variant="ghost" size="sm" icon="trash" title="Treu aquesta mesura" onClick=${() => remove(x.k)} /></div>
+          ${warn && html`<p class="hint warn lac-warn" role="alert">${warn}</p>`}
+        </div>`;
+      })}
+    </div>
+    <div class="row-actions"><${Btn} variant="ghost" icon="plus" onClick=${add}>Afegeix una altra mesura</${Btn}></div>
+    ${sm && html`<div class="kv-row lac-sum">
+      <div class="kv"><span>Pic</span><strong>${U.fmt(sm.peak, 1)} mmol/L</strong><small>${Lac.momentLabel(sm.peakMoment)}</small></div>
+      ${sm.rest != null && html`<div class="kv"><span>En repòs</span><strong>${U.fmt(sm.rest, 1)} mmol/L</strong></div>`}
+      ${sm.delta != null && html`<div class="kv"><span>Increment</span><strong>+${U.fmt(sm.delta, 1)} mmol/L</strong></div>`}
+      ${sm.clearance != null && html`<div class="kv"><span>Recuperació</span><strong>${sm.clearance} %</strong><small>del pic a l'última mesura</small></div>`}
+    </div>`}
+    <p class="muted small">Zona orientativa del pic: ${sm ? sm.zone.text : 'fins a ~2 mmol/L aeròbic suau, de ~2 a ~4 entre llindars i per sobre de ~4 alta intensitat'}. Els llindars de cada persona només es saben amb una prova incremental.</p>
+  </section>`;
+}
+
+// Targeta del Resum del pacient: «Càrrega interna · lactat», amb el pic de cada sessió (i el valor en repòs) al costat
+// i l'última mesura (amb el seu RPE).
+function LactateTrendCard({ p, sessions, inner }) {
+  const pts = Lac.points(sessions);
+  if (!pts.length) return null;
+  const last = pts[pts.length - 1];
+  const prev = pts.length > 1 ? pts[pts.length - 2] : null;
+  const anyRest = pts.some((x) => x.rest != null);
+  return html`<section class=${U.cls('lac-trend', inner ? 'rpeeva-inner' : 'card')}>
+    <div class="card-head"><h2 class=${inner ? 'h3' : 'h2'}>Càrrega interna · lactat</h2>
+      <${Btn} size="sm" icon="chart" onClick=${() => go('informesessions', p.id)}>Informe complet</${Btn}></div>
+    <div class="kv-row">
+      <div class="kv"><span>Última mesura · ${U.fmtDate(last.date)}</span><strong>${U.fmt(last.peak, 1)} mmol/L</strong><small>${Lac.momentLabel(last.peakMoment)}</small></div>
+      ${prev && html`<div class="kv"><span>Anterior · ${U.fmtDate(prev.date)}</span><strong>${U.fmt(prev.peak, 1)} mmol/L</strong><small>${last.peak === prev.peak ? 'igual' : last.peak > prev.peak ? `↑ ${U.fmt(last.peak - prev.peak, 1)}` : `↓ ${U.fmt(prev.peak - last.peak, 1)}`}</small></div>`}
+      ${last.rpe != null && html`<div class="kv"><span>RPE de l'última</span><strong>${U.fmt(last.rpe, 0)}/10</strong>${last.load != null && html`<small>${U.fmt(last.load, 0)} UA</small>`}</div>`}
+      <div class="kv"><span>Sessions amb lactat</span><strong>${pts.length}</strong></div>
+    </div>
+    <${LineChart} series=${[
+      { name: 'Lactat pic', color: 'var(--series-2)', points: pts.map((x) => ({ x: x.date, y: x.peak })) },
+      ...(anyRest ? [{ name: 'Lactat en repòs', color: 'var(--series-3)', points: pts.map((x) => ({ x: x.date, y: x.rest })) }] : []),
+    ]} yMin=${0} yMax=${8} decimals=${1} height=${210} pointLabels=${pts.length <= 12} refs=${[{ y: 2, label: '~2 mmol/L' }, { y: 4, label: '~4 mmol/L' }]}
+      ariaLabel="Evolució del lactat de cada sessió" unit="mmol/L" />
+    <p class="muted small">Línies discontínues: ~2 i ~4 mmol/L, els llindars de referència habituals (orientatius).</p>
+  </section>`;
+}
+
+
 /* ── 23-lvp.js ── */
 /* EON Life · valoració: perfil càrrega-velocitat (ADR Encoder lineal) i guia d'ús. */
 
@@ -23605,7 +23814,8 @@ function LvpZones({ r, report }) {
 /* ── 24-report-evol.js ── */
 /* EON Life · informes d'evolució per al pacient (pantalla, PDF i paper), en mode clar o fosc:
    · Informe de tests: els tests que es triïn, en un rang de dates, amb una taula i una gràfica d'evolució per test.
-   · Informe de sessions: l'RPE, el dolor en acabar (EVA) i el wellness que el pacient omple a cada sessió.
+   · Informe de sessions: l'RPE, el dolor en acabar (EVA) i el wellness que el pacient omple a cada sessió, i el lactat
+     (Lactate Pro 2) quan se n'ha mesurat.
    Les dades surten d'Evol (04-evol.js). Els comentaris del professional no hi surten mai. */
 
 const fmtVal = (v, unit) => (v == null ? '—' : U.fmt(v, unit === 'N' ? 0 : 1));
@@ -23746,7 +23956,7 @@ function SessionsReport({ pid }) {
   const first = all.length ? all[0].date : today;
   const [from, setFrom] = useState(() => (U.addMonths(today, -3) > first ? U.addMonths(today, -3) : first));
   const [to, setTo] = useState(today);
-  const [show, setShow] = useState({ rpe: true, pain: true, wellness: true, items: false, load: false });
+  const [show, setShow] = useState(() => ({ rpe: true, pain: true, wellness: true, items: false, load: false, lactate: all.some((s) => Lac.summary(s)) }));
   if (!p) return html`<div class="page"><${Empty} icon="users" title="No trobo aquest pacient" /></div>`;
   const ev = Evol.sessions(all, { from, to });
   const pts = (k) => ev.rows.map((r) => ({ x: r.date, y: r[k] }));
@@ -23757,13 +23967,14 @@ function SessionsReport({ pid }) {
     <td class="num">${st.trend == null ? '—' : html`<span class=${U.cls('delta', better && st.trend !== 0 && ((st.trend > 0) === (better === 'up') ? 'delta-up' : 'delta-down'))}>${U.fmtSigned(st.trend, 1)}</span>`}</td></tr>`;
   const groupTable = (title, list, label) => html`<h3 class="h3">${title}</h3>
     <div class="table-wrap"><table class="table rtable ttable">
-      <thead><tr><th>${label}</th><th class="num">Sessions</th>${show.rpe && html`<th class="num">RPE mitjà</th>`}${show.pain && html`<th class="num">EVA mitjana</th>`}${show.wellness && html`<th class="num">Wellness mitjà</th>`}${show.load && html`<th class="num">Càrrega (UA)</th>`}</tr></thead>
+      <thead><tr><th>${label}</th><th class="num">Sessions</th>${show.rpe && html`<th class="num">RPE mitjà</th>`}${show.pain && html`<th class="num">EVA mitjana</th>`}${show.wellness && html`<th class="num">Wellness mitjà</th>`}${show.load && html`<th class="num">Càrrega (UA)</th>`}${show.lactate && html`<th class="num">Lactat pic mitjà</th>`}</tr></thead>
       <tbody>${list.map((g) => html`<tr>
         <td>${label === 'Mes' ? U.fmtMonth(g.key) : `${U.fmtDate(g.key)} – ${U.fmtDate(U.addDays(g.key, 6))}`}</td><td class="num">${g.n}</td>
         ${show.rpe && html`<td class="num">${g.rpe == null ? '—' : U.fmt(g.rpe, 1)}</td>`}
         ${show.pain && html`<td class="num"><span class=${U.cls('tasym', tone(g.pain, true) && `tone-${tone(g.pain, true)}`)}>${g.pain == null ? '—' : U.fmt(g.pain, 1)}</span></td>`}
         ${show.wellness && html`<td class="num">${g.wellness == null ? '—' : U.fmt(g.wellness, 1)}</td>`}
         ${show.load && html`<td class="num">${g.load == null ? '—' : U.fmt(g.load, 0)}</td>`}
+        ${show.lactate && html`<td class="num">${g.lactate == null ? '—' : U.fmt(g.lactate, 1)}</td>`}
       </tr>`)}</tbody></table></div>`;
   const opt = (k, label) => html`<label class="check"><input type="checkbox" checked=${show[k]} onChange=${(e) => setShow({ ...show, [k]: e.currentTarget.checked })} /> ${label}</label>`;
   const theme = reportThemeClass(p);
@@ -23783,17 +23994,18 @@ function SessionsReport({ pid }) {
     </${PresentBar}>
     <section class="rpick no-print" aria-label="Tria del contingut de l'informe">
       <${ReportRange} from=${from} to=${to} setFrom=${setFrom} setTo=${setTo} first=${first} />
-      <div class="rpick-opts">${opt('rpe', 'RPE')}${opt('pain', 'EVA (dolor en acabar)')}${opt('wellness', 'Wellness total')}${opt('items', 'Wellness per pregunta')}${opt('load', 'Càrrega (RPE × minuts)')}</div>
+      <div class="rpick-opts">${opt('rpe', 'RPE')}${opt('pain', 'EVA (dolor en acabar)')}${opt('wellness', 'Wellness total')}${opt('items', 'Wellness per pregunta')}${opt('load', 'Càrrega (RPE × minuts)')}${opt('lactate', 'Lactat (mmol/L)')}</div>
     </section>
     <article class=${`report report-narrow ${theme}`}>
       <${EvolCover} p=${p} eyebrow="Informe d'evolució · Sessions" from=${from} to=${to} count=${U.plural(ev.rows.length, 'sessió', 'sessions')} />
-      ${!ev.rows.length ? html`<section class="rsec"><p class="muted">No hi ha cap sessió amb RPE, dolor o wellness en aquest rang de dates.</p></section>` : html`
+      ${!ev.rows.length ? html`<section class="rsec"><p class="muted">No hi ha cap sessió amb RPE, dolor, wellness o lactat en aquest rang de dates.</p></section>` : html`
         <section class="rsec">
           <h2 class="rsec-title">Resum</h2>
           <div class="rtiles">
             ${show.rpe && html`<${Stat} label="RPE mitjà" value=${avg(ev.rpe)} unit="/10" sub=${ev.rpe ? html`${U.fmt(ev.rpe.min, 0)}–${U.fmt(ev.rpe.max, 0)} · ${trendWord(ev.rpe, null)}` : 'Sense dades'} />`}
             ${show.pain && html`<${Stat} label="EVA mitjana (dolor en acabar)" value=${avg(ev.pain)} unit="/10" sub=${ev.pain ? html`${U.fmt(ev.pain.min, 0)}–${U.fmt(ev.pain.max, 0)} · ${trendWord(ev.pain, 'down')}` : 'Sense dades'} />`}
             ${show.wellness && html`<${Stat} label="Wellness mitjà" value=${avg(ev.wellness)} unit="/25" sub=${ev.wellness ? html`${U.fmt(ev.wellness.min, 0)}–${U.fmt(ev.wellness.max, 0)} · ${trendWord(ev.wellness, 'up')}` : 'Sense dades'} />`}
+            ${show.lactate && html`<${Stat} label="Lactat pic mitjà" value=${avg(ev.lactate)} unit="mmol/L" sub=${ev.lactate ? html`${U.fmt(ev.lactate.min, 1)}–${U.fmt(ev.lactate.max, 1)} · ${U.plural(ev.lactate.n, 'sessió', 'sessions')}` : 'Sense dades'} />`}
             ${show.load && html`<${Stat} label="Càrrega mitjana" value=${avg(ev.load, 0)} unit="UA" sub=${ev.load ? `${U.plural(ev.load.n, 'sessió', 'sessions')} amb durada` : 'Sense dades'} />`}
           </div>
           <h3 class="h3">Xifres del període</h3>
@@ -23804,6 +24016,7 @@ function SessionsReport({ pid }) {
               ${show.pain && numRow('EVA (0–10)', ev.pain, '', 1, 'down')}
               ${show.wellness && numRow('Wellness (/25)', ev.wellness, '', 1, 'up')}
               ${show.load && numRow('Càrrega (UA)', ev.load, '', 0, null)}
+              ${show.lactate && numRow('Lactat pic (mmol/L)', ev.lactate, '', 1, null)}
             </tbody>
           </table></div>
           <p class="muted small">Tendència: mitjana de la segona meitat de les sessions menys la de la primera (amb 4 sessions o més).</p>
@@ -23814,6 +24027,14 @@ function SessionsReport({ pid }) {
           ${show.pain && chart('EVA · dolor en acabar', '0 = sense dolor · 10 = el pitjor imaginable', 'pain', 0, 10, 'var(--series-2)')}
           ${show.wellness && chart('Wellness en arribar', 'Suma de les 5 preguntes (màxim 25)', 'wellness', 5, 25)}
           ${show.load && chart('Càrrega de la sessió', 'RPE × minuts (UA)', 'load', null, null)}
+          ${show.lactate && html`<div class="tblock">
+            <div class="tblock-head"><h3 class="h3">Càrrega interna · lactat</h3><span class="muted small">Pic de cada sessió (i en repòs) · línies a ~2 i ~4 mmol/L (orientatives)</span></div>
+            ${ev.rows.some((r) => r.lactate != null) ? html`<${LineChart} series=${[
+              { name: 'Lactat pic', color: 'var(--series-2)', points: ev.rows.filter((r) => r.lactate != null).map((r) => ({ x: r.date, y: r.lactate })) },
+              ...(ev.rows.some((r) => r.lactateRest != null) ? [{ name: 'Lactat en repòs', color: 'var(--series-3)', points: ev.rows.filter((r) => r.lactateRest != null).map((r) => ({ x: r.date, y: r.lactateRest })) }] : []),
+            ]} unit="mmol/L" decimals=${1} yMin=${0} yMax=${8} height=${220} refs=${[{ y: 2, label: '~2 mmol/L' }, { y: 4, label: '~4 mmol/L' }]} pointLabels=${ev.rows.filter((r) => r.lactate != null).length <= 16} ariaLabel="Lactat de cada sessió" />`
+              : html`<p class="muted small">Cap sessió d'aquest rang té mesures de lactat.</p>`}
+          </div>`}
           ${show.items && html`<h3 class="h3">Wellness per pregunta <span class="muted small">· de l'1 al 5 (5 = el millor estat)</span></h3>
             <div class="tsmall">${WELLNESS.map((q) => html`<div class="tblock">
               <div class="tblock-head"><strong>${q.label}</strong></div>
@@ -23828,13 +24049,14 @@ function SessionsReport({ pid }) {
         <section class="rsec">
           <h2 class="rsec-title">Sessió a sessió</h2>
           <div class="table-wrap"><table class="table rtable ttable">
-            <thead><tr><th>Data</th><th>Sessió</th><th>Objectiu</th>${show.rpe && html`<th class="num">RPE</th>`}${show.pain && html`<th class="num">EVA</th>`}${show.wellness && html`<th class="num">Wellness</th>`}${show.load && html`<th class="num">UA</th>`}</tr></thead>
+            <thead><tr><th>Data</th><th>Sessió</th><th>Objectiu</th>${show.rpe && html`<th class="num">RPE</th>`}${show.pain && html`<th class="num">EVA</th>`}${show.wellness && html`<th class="num">Wellness</th>`}${show.load && html`<th class="num">UA</th>`}${show.lactate && html`<th class="num">Lactat</th>`}</tr></thead>
             <tbody>${ev.rows.map((r) => html`<tr>
               <td>${U.fmtDate(r.date)}</td><td>S${r.number}</td><td>${r.goal || '—'}</td>
               ${show.rpe && html`<td class="num">${r.rpe ?? '—'}</td>`}
               ${show.pain && html`<td class="num"><span class=${U.cls('tasym', tone(r.pain, true) && `tone-${tone(r.pain, true)}`)}>${r.pain ?? '—'}</span></td>`}
               ${show.wellness && html`<td class="num">${r.wellness != null ? `${r.wellness}/25` : '—'}</td>`}
               ${show.load && html`<td class="num">${r.load != null ? U.fmt(r.load, 0) : '—'}</td>`}
+              ${show.lactate && html`<td class="num">${r.lactate != null ? U.fmt(r.lactate, 1) : '—'}</td>`}
             </tr>`)}</tbody>
           </table></div>
         </section>`}
@@ -24411,6 +24633,7 @@ function SessionEditor({ id }) {
     ${(s.blocks || []).length > 0 && html`<${AddBlocks} blocks=${s.blocks} onAdd=${addBlock} onAddExercise=${addExercise} patient=${p} />`}
 
     <${HeartRateCard} session=${s} onSet=${(k, v) => setIn('feedback', k)(v)} />
+    <${LactateCard} session=${s} onSet=${(k, v) => setIn('feedback', k)(v)} />
 
     <section class="card feedback">
       <div class="card-head"><h2 class="h2">Tancament de la sessió</h2>
@@ -25165,7 +25388,7 @@ function SessionClose({ s, blocks }) {
   if (s.status !== 'feta') return null;
   const f = s.feedback || {}, w = s.wellness || {};
   const wl = Calc.wellness(w);
-  const rpe = U.num(f.rpe), pain = U.num(f.pain), min = U.num(f.duration), load = Calc.sessionLoad(s), hr = U.num(f.hrAvg);
+  const rpe = U.num(f.rpe), pain = U.num(f.pain), min = U.num(f.duration), load = Calc.sessionLoad(s), hr = U.num(f.hrAvg), lac = Lac.summary(s);
   const exNotes = [];
   for (const b of blocks) b.items.filter((i) => i.name).forEach((it, i) => { if (it.note) exNotes.push({ n: `${blockDef(b.key).num}.${i + 1}`, name: it.name, note: it.note }); });
   const notes = [['Com arriba', w.notes], ['Observacions de la sessió', f.notes], ['Per a la propera sessió', f.decision]].filter(([, t]) => t);
@@ -25179,6 +25402,7 @@ function SessionClose({ s, blocks }) {
       ${pain != null && html`<${Stat} label="Dolor en acabar (EVA)" value=${U.fmt(pain, 0)} unit="/10" tone=${pain >= 5 ? 'warn' : ''} sub=${pain === 0 ? 'Sense dolor' : pain <= 3 ? 'Lleu' : pain <= 6 ? 'Moderat' : 'Intens'} />`}
       ${load != null && html`<${Stat} label="Càrrega" value=${U.fmt(load, 0)} unit="UA" sub=${`RPE × ${U.fmt(min, 0)} min`} />`}
       ${load == null && min != null && html`<${Stat} label="Durada" value=${U.fmt(min, 0)} unit="min" />`}
+      ${lac && html`<${Stat} label="Lactat" value=${U.fmt(lac.peak, 1)} unit="mmol/L" sub=${`${Lac.momentLabel(lac.peakMoment)}${lac.rest != null ? ` · repòs ${U.fmt(lac.rest, 1)}` : ''}`} />`}
       ${hr != null && html`<${Stat} label="FC mitjana" value=${U.fmt(hr, 0)} unit="bpm" sub=${U.num(f.hrMax) != null ? `Màxima ${U.fmt(U.num(f.hrMax), 0)} bpm` : ''} />`}
     </div>
     ${wl && html`<ul class="ssum-wl">${WELLNESS.map((q) => {

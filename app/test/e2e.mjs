@@ -1187,6 +1187,45 @@ const step = async (label, fn) => {
     await hr.scrollIntoViewIfNeeded();
     await shot(page, '08a-fc-hrv', false);
   });
+  await step('lactat (Lactate Pro 2): mesures a la sessió, càrrega interna al resum i a l\'informe', async () => {
+    const sid = await page.evaluate(() => Store.newSession('P-DEMO-ALEX', { date: U.today(), mode: 'blank' }).id);
+    await goHash(page, `#/sessio/${sid}`);
+    const card = page.locator('#se-lac');
+    await card.waitFor();
+    await card.locator('text=Afegeix una mesura de lactat').click();
+    await card.locator('.lac-row').first().locator('input[aria-label="Lactat (mmol/L)"]').fill('5,9');
+    await card.locator('.lac-row').first().locator('input[type="text"]:not([inputmode])').fill('6 × 3 min');
+    await card.locator('text=Afegeix una altra mesura').click();
+    const second = card.locator('.lac-row').nth(1);
+    await second.locator('select').selectOption('rest');
+    await second.locator('input[aria-label="Lactat (mmol/L)"]').fill('1,2');
+    await card.locator('.pill', { hasText: '5,9 mmol/L' }).waitFor();
+    await page.waitForTimeout(300);
+    const f = await page.evaluate((id) => Store.get('sessions', id).feedback, sid);
+    const ls = f.lactate || [];
+    if (ls.length !== 2 || ls[0].moment !== 'int' || ls[0].mmol !== '5,9' || ls[0].note !== '6 × 3 min' || ls[1].moment !== 'rest') throw new Error(JSON.stringify(f));
+    const flat = await page.evaluate((id) => { const s = Store.get('sessions', id); return Flat.session(s, Store.get('patients', s.patientId), Store.settings); }, sid);
+    if (flat['Lactat pic (mmol/L)'] !== 5.9 || flat['Lactat en repòs (mmol/L)'] !== 1.2 || flat['Lactat increment (mmol/L)'] !== 4.7) throw new Error(JSON.stringify(flat));
+    // Fora del rang de l'aparell: avís.
+    await second.locator('input[aria-label="Lactat (mmol/L)"]').fill('0,2');
+    await card.locator('.lac-warn', { hasText: 'Lo' }).waitFor();
+    await second.locator('input[aria-label="Lactat (mmol/L)"]').fill('1,2');
+    await card.scrollIntoViewIfNeeded();
+    await shot(page, '08b-lactat', false);
+    // Resum del pacient: targeta «Càrrega interna · lactat» amb la gràfica.
+    await goHash(page, '#/client/P-DEMO-LAURA');
+    const trend = page.locator('.lac-trend');
+    await trend.waitFor();
+    if (!(await trend.locator('svg.chart-svg').count())) throw new Error('no hi ha la gràfica de lactat');
+    if (!(await trend.locator('.chart-ref').count())) throw new Error('falten les línies de referència de 2 i 4 mmol/L');
+    await trend.scrollIntoViewIfNeeded();
+    await shot(page, '08c-lactat-resum', false);
+    // Informe d'evolució de les sessions: l'opció del lactat ve marcada si el pacient en té.
+    await goHash(page, '#/informesessions/P-DEMO-LAURA');
+    await page.locator('.report h3', { hasText: 'Càrrega interna · lactat' }).waitFor();
+    await page.locator('label.check', { hasText: 'Lactat (mmol/L)' }).locator('input').uncheck();
+    if (await page.locator('.report h3', { hasText: 'Càrrega interna · lactat' }).count()) throw new Error('el lactat no s\'amaga');
+  });
   await step('wellness a l\'inici de la sessió i de la valoració (1-5 i observacions)', async () => {
     const sid = await page.evaluate(() => Store.newSession('P-DEMO-ALEX', { date: U.today(), mode: 'blank' }).id);
     await goHash(page, `#/sessio/${sid}`);

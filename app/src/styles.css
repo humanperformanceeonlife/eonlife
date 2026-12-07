@@ -38,7 +38,7 @@
   --bad-bg: #FBEBE9;
   --side-d: #8A2F36;
   --side-e: #B8862F;
-  --series-1: #8A2F36; --series-2: #B8862F;
+  --series-1: #8A2F36; --series-2: #B8862F; --series-3: #2F6FB0;
   --blk-mob: #2F6FB0;
   --blk-act: #1E8A5C;
   --blk-pot: #D35A2E;
@@ -96,7 +96,7 @@
     --bad-bg: #3A1D1B;
     --side-d: #C4545C;
     --side-e: #B58A36;
-    --series-1: #D0606A; --series-2: #E6C55A;
+    --series-1: #D0606A; --series-2: #E6C55A; --series-3: #7FB2E5;
     --blk-mob: #4F8BD0;
     --blk-act: #2E9E6E;
     --blk-pot: #D0782C;
@@ -147,7 +147,7 @@
   --bad-bg: #3A1D1B;
   --side-d: #C4545C;
   --side-e: #B58A36;
-  --series-1: #D0606A; --series-2: #E6C55A;
+  --series-1: #D0606A; --series-2: #E6C55A; --series-3: #7FB2E5;
   --blk-mob: #4F8BD0;
   --blk-act: #2E9E6E;
   --blk-pot: #D0782C;
@@ -1825,6 +1825,18 @@ tfoot .rpc { font-size: 14px; }
 .hr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .hr-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 12px 18px; align-items: end; margin-bottom: 8px; }
 .hr-card .hint.warn { margin: 6px 0; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid color-mix(in srgb, var(--bad, #B3261E) 45%, var(--line)); }
+
+/* Lactat (Lactate Pro 2) */
+.lac-card .card-head .h2 { display: flex; align-items: center; gap: 8px; }
+.lac-closed .card-head { margin-bottom: 4px; }
+.lac-rows { display: grid; gap: 8px; margin-bottom: 8px; }
+.lac-row { display: grid; grid-template-columns: minmax(170px, 1.2fr) 160px minmax(160px, 1.6fr) auto; gap: 8px 14px; align-items: end; }
+.lac-row .field { margin: 0; }
+.lac-row .input-num { padding-right: 62px; }
+.lac-del { padding-bottom: 2px; }
+.lac-warn { grid-column: 1 / -1; margin: 0; }
+.lac-sum { margin: 10px 0 6px; }
+@media (max-width: 640px) { .lac-row { grid-template-columns: 1fr 1fr auto; } .lac-row > .field:nth-child(3) { grid-column: 1 / -1; grid-row: 2; } }
 
 .hrva, .hrva-add { margin: 0 0 14px; }
 .hrva { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }

@@ -1,6 +1,7 @@
 /* EON Life · informes d'evolució per al pacient (pantalla, PDF i paper), en mode clar o fosc:
    · Informe de tests: els tests que es triïn, en un rang de dates, amb una taula i una gràfica d'evolució per test.
-   · Informe de sessions: l'RPE, el dolor en acabar (EVA) i el wellness que el pacient omple a cada sessió.
+   · Informe de sessions: l'RPE, el dolor en acabar (EVA) i el wellness que el pacient omple a cada sessió, i el lactat
+     (Lactate Pro 2) quan se n'ha mesurat.
    Les dades surten d'Evol (04-evol.js). Els comentaris del professional no hi surten mai. */
 
 const fmtVal = (v, unit) => (v == null ? '—' : U.fmt(v, unit === 'N' ? 0 : 1));
@@ -141,7 +142,7 @@ function SessionsReport({ pid }) {
   const first = all.length ? all[0].date : today;
   const [from, setFrom] = useState(() => (U.addMonths(today, -3) > first ? U.addMonths(today, -3) : first));
   const [to, setTo] = useState(today);
-  const [show, setShow] = useState({ rpe: true, pain: true, wellness: true, items: false, load: false });
+  const [show, setShow] = useState(() => ({ rpe: true, pain: true, wellness: true, items: false, load: false, lactate: all.some((s) => Lac.summary(s)) }));
   if (!p) return html`<div class="page"><${Empty} icon="users" title="No trobo aquest pacient" /></div>`;
   const ev = Evol.sessions(all, { from, to });
   const pts = (k) => ev.rows.map((r) => ({ x: r.date, y: r[k] }));
@@ -152,13 +153,14 @@ function SessionsReport({ pid }) {
     <td class="num">${st.trend == null ? '—' : html`<span class=${U.cls('delta', better && st.trend !== 0 && ((st.trend > 0) === (better === 'up') ? 'delta-up' : 'delta-down'))}>${U.fmtSigned(st.trend, 1)}</span>`}</td></tr>`;
   const groupTable = (title, list, label) => html`<h3 class="h3">${title}</h3>
     <div class="table-wrap"><table class="table rtable ttable">
-      <thead><tr><th>${label}</th><th class="num">Sessions</th>${show.rpe && html`<th class="num">RPE mitjà</th>`}${show.pain && html`<th class="num">EVA mitjana</th>`}${show.wellness && html`<th class="num">Wellness mitjà</th>`}${show.load && html`<th class="num">Càrrega (UA)</th>`}</tr></thead>
+      <thead><tr><th>${label}</th><th class="num">Sessions</th>${show.rpe && html`<th class="num">RPE mitjà</th>`}${show.pain && html`<th class="num">EVA mitjana</th>`}${show.wellness && html`<th class="num">Wellness mitjà</th>`}${show.load && html`<th class="num">Càrrega (UA)</th>`}${show.lactate && html`<th class="num">Lactat pic mitjà</th>`}</tr></thead>
       <tbody>${list.map((g) => html`<tr>
         <td>${label === 'Mes' ? U.fmtMonth(g.key) : `${U.fmtDate(g.key)} – ${U.fmtDate(U.addDays(g.key, 6))}`}</td><td class="num">${g.n}</td>
         ${show.rpe && html`<td class="num">${g.rpe == null ? '—' : U.fmt(g.rpe, 1)}</td>`}
         ${show.pain && html`<td class="num"><span class=${U.cls('tasym', tone(g.pain, true) && `tone-${tone(g.pain, true)}`)}>${g.pain == null ? '—' : U.fmt(g.pain, 1)}</span></td>`}
         ${show.wellness && html`<td class="num">${g.wellness == null ? '—' : U.fmt(g.wellness, 1)}</td>`}
         ${show.load && html`<td class="num">${g.load == null ? '—' : U.fmt(g.load, 0)}</td>`}
+        ${show.lactate && html`<td class="num">${g.lactate == null ? '—' : U.fmt(g.lactate, 1)}</td>`}
       </tr>`)}</tbody></table></div>`;
   const opt = (k, label) => html`<label class="check"><input type="checkbox" checked=${show[k]} onChange=${(e) => setShow({ ...show, [k]: e.currentTarget.checked })} /> ${label}</label>`;
   const theme = reportThemeClass(p);
@@ -178,17 +180,18 @@ function SessionsReport({ pid }) {
     </${PresentBar}>
     <section class="rpick no-print" aria-label="Tria del contingut de l'informe">
       <${ReportRange} from=${from} to=${to} setFrom=${setFrom} setTo=${setTo} first=${first} />
-      <div class="rpick-opts">${opt('rpe', 'RPE')}${opt('pain', 'EVA (dolor en acabar)')}${opt('wellness', 'Wellness total')}${opt('items', 'Wellness per pregunta')}${opt('load', 'Càrrega (RPE × minuts)')}</div>
+      <div class="rpick-opts">${opt('rpe', 'RPE')}${opt('pain', 'EVA (dolor en acabar)')}${opt('wellness', 'Wellness total')}${opt('items', 'Wellness per pregunta')}${opt('load', 'Càrrega (RPE × minuts)')}${opt('lactate', 'Lactat (mmol/L)')}</div>
     </section>
     <article class=${`report report-narrow ${theme}`}>
       <${EvolCover} p=${p} eyebrow="Informe d'evolució · Sessions" from=${from} to=${to} count=${U.plural(ev.rows.length, 'sessió', 'sessions')} />
-      ${!ev.rows.length ? html`<section class="rsec"><p class="muted">No hi ha cap sessió amb RPE, dolor o wellness en aquest rang de dates.</p></section>` : html`
+      ${!ev.rows.length ? html`<section class="rsec"><p class="muted">No hi ha cap sessió amb RPE, dolor, wellness o lactat en aquest rang de dates.</p></section>` : html`
         <section class="rsec">
           <h2 class="rsec-title">Resum</h2>
           <div class="rtiles">
             ${show.rpe && html`<${Stat} label="RPE mitjà" value=${avg(ev.rpe)} unit="/10" sub=${ev.rpe ? html`${U.fmt(ev.rpe.min, 0)}–${U.fmt(ev.rpe.max, 0)} · ${trendWord(ev.rpe, null)}` : 'Sense dades'} />`}
             ${show.pain && html`<${Stat} label="EVA mitjana (dolor en acabar)" value=${avg(ev.pain)} unit="/10" sub=${ev.pain ? html`${U.fmt(ev.pain.min, 0)}–${U.fmt(ev.pain.max, 0)} · ${trendWord(ev.pain, 'down')}` : 'Sense dades'} />`}
             ${show.wellness && html`<${Stat} label="Wellness mitjà" value=${avg(ev.wellness)} unit="/25" sub=${ev.wellness ? html`${U.fmt(ev.wellness.min, 0)}–${U.fmt(ev.wellness.max, 0)} · ${trendWord(ev.wellness, 'up')}` : 'Sense dades'} />`}
+            ${show.lactate && html`<${Stat} label="Lactat pic mitjà" value=${avg(ev.lactate)} unit="mmol/L" sub=${ev.lactate ? html`${U.fmt(ev.lactate.min, 1)}–${U.fmt(ev.lactate.max, 1)} · ${U.plural(ev.lactate.n, 'sessió', 'sessions')}` : 'Sense dades'} />`}
             ${show.load && html`<${Stat} label="Càrrega mitjana" value=${avg(ev.load, 0)} unit="UA" sub=${ev.load ? `${U.plural(ev.load.n, 'sessió', 'sessions')} amb durada` : 'Sense dades'} />`}
           </div>
           <h3 class="h3">Xifres del període</h3>
@@ -199,6 +202,7 @@ function SessionsReport({ pid }) {
               ${show.pain && numRow('EVA (0–10)', ev.pain, '', 1, 'down')}
               ${show.wellness && numRow('Wellness (/25)', ev.wellness, '', 1, 'up')}
               ${show.load && numRow('Càrrega (UA)', ev.load, '', 0, null)}
+              ${show.lactate && numRow('Lactat pic (mmol/L)', ev.lactate, '', 1, null)}
             </tbody>
           </table></div>
           <p class="muted small">Tendència: mitjana de la segona meitat de les sessions menys la de la primera (amb 4 sessions o més).</p>
@@ -209,6 +213,14 @@ function SessionsReport({ pid }) {
           ${show.pain && chart('EVA · dolor en acabar', '0 = sense dolor · 10 = el pitjor imaginable', 'pain', 0, 10, 'var(--series-2)')}
           ${show.wellness && chart('Wellness en arribar', 'Suma de les 5 preguntes (màxim 25)', 'wellness', 5, 25)}
           ${show.load && chart('Càrrega de la sessió', 'RPE × minuts (UA)', 'load', null, null)}
+          ${show.lactate && html`<div class="tblock">
+            <div class="tblock-head"><h3 class="h3">Càrrega interna · lactat</h3><span class="muted small">Pic de cada sessió (i en repòs) · línies a ~2 i ~4 mmol/L (orientatives)</span></div>
+            ${ev.rows.some((r) => r.lactate != null) ? html`<${LineChart} series=${[
+              { name: 'Lactat pic', color: 'var(--series-2)', points: ev.rows.filter((r) => r.lactate != null).map((r) => ({ x: r.date, y: r.lactate })) },
+              ...(ev.rows.some((r) => r.lactateRest != null) ? [{ name: 'Lactat en repòs', color: 'var(--series-3)', points: ev.rows.filter((r) => r.lactateRest != null).map((r) => ({ x: r.date, y: r.lactateRest })) }] : []),
+            ]} unit="mmol/L" decimals=${1} yMin=${0} yMax=${8} height=${220} refs=${[{ y: 2, label: '~2 mmol/L' }, { y: 4, label: '~4 mmol/L' }]} pointLabels=${ev.rows.filter((r) => r.lactate != null).length <= 16} ariaLabel="Lactat de cada sessió" />`
+              : html`<p class="muted small">Cap sessió d'aquest rang té mesures de lactat.</p>`}
+          </div>`}
           ${show.items && html`<h3 class="h3">Wellness per pregunta <span class="muted small">· de l'1 al 5 (5 = el millor estat)</span></h3>
             <div class="tsmall">${WELLNESS.map((q) => html`<div class="tblock">
               <div class="tblock-head"><strong>${q.label}</strong></div>
@@ -223,13 +235,14 @@ function SessionsReport({ pid }) {
         <section class="rsec">
           <h2 class="rsec-title">Sessió a sessió</h2>
           <div class="table-wrap"><table class="table rtable ttable">
-            <thead><tr><th>Data</th><th>Sessió</th><th>Objectiu</th>${show.rpe && html`<th class="num">RPE</th>`}${show.pain && html`<th class="num">EVA</th>`}${show.wellness && html`<th class="num">Wellness</th>`}${show.load && html`<th class="num">UA</th>`}</tr></thead>
+            <thead><tr><th>Data</th><th>Sessió</th><th>Objectiu</th>${show.rpe && html`<th class="num">RPE</th>`}${show.pain && html`<th class="num">EVA</th>`}${show.wellness && html`<th class="num">Wellness</th>`}${show.load && html`<th class="num">UA</th>`}${show.lactate && html`<th class="num">Lactat</th>`}</tr></thead>
             <tbody>${ev.rows.map((r) => html`<tr>
               <td>${U.fmtDate(r.date)}</td><td>S${r.number}</td><td>${r.goal || '—'}</td>
               ${show.rpe && html`<td class="num">${r.rpe ?? '—'}</td>`}
               ${show.pain && html`<td class="num"><span class=${U.cls('tasym', tone(r.pain, true) && `tone-${tone(r.pain, true)}`)}>${r.pain ?? '—'}</span></td>`}
               ${show.wellness && html`<td class="num">${r.wellness != null ? `${r.wellness}/25` : '—'}</td>`}
               ${show.load && html`<td class="num">${r.load != null ? U.fmt(r.load, 0) : '—'}</td>`}
+              ${show.lactate && html`<td class="num">${r.lactate != null ? U.fmt(r.lactate, 1) : '—'}</td>`}
             </tr>`)}</tbody>
           </table></div>
         </section>`}

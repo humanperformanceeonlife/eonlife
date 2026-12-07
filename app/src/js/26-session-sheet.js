@@ -127,7 +127,7 @@ function SessionClose({ s, blocks }) {
   if (s.status !== 'feta') return null;
   const f = s.feedback || {}, w = s.wellness || {};
   const wl = Calc.wellness(w);
-  const rpe = U.num(f.rpe), pain = U.num(f.pain), min = U.num(f.duration), load = Calc.sessionLoad(s), hr = U.num(f.hrAvg);
+  const rpe = U.num(f.rpe), pain = U.num(f.pain), min = U.num(f.duration), load = Calc.sessionLoad(s), hr = U.num(f.hrAvg), lac = Lac.summary(s);
   const exNotes = [];
   for (const b of blocks) b.items.filter((i) => i.name).forEach((it, i) => { if (it.note) exNotes.push({ n: `${blockDef(b.key).num}.${i + 1}`, name: it.name, note: it.note }); });
   const notes = [['Com arriba', w.notes], ['Observacions de la sessió', f.notes], ['Per a la propera sessió', f.decision]].filter(([, t]) => t);
@@ -141,6 +141,7 @@ function SessionClose({ s, blocks }) {
       ${pain != null && html`<${Stat} label="Dolor en acabar (EVA)" value=${U.fmt(pain, 0)} unit="/10" tone=${pain >= 5 ? 'warn' : ''} sub=${pain === 0 ? 'Sense dolor' : pain <= 3 ? 'Lleu' : pain <= 6 ? 'Moderat' : 'Intens'} />`}
       ${load != null && html`<${Stat} label="Càrrega" value=${U.fmt(load, 0)} unit="UA" sub=${`RPE × ${U.fmt(min, 0)} min`} />`}
       ${load == null && min != null && html`<${Stat} label="Durada" value=${U.fmt(min, 0)} unit="min" />`}
+      ${lac && html`<${Stat} label="Lactat" value=${U.fmt(lac.peak, 1)} unit="mmol/L" sub=${`${Lac.momentLabel(lac.peakMoment)}${lac.rest != null ? ` · repòs ${U.fmt(lac.rest, 1)}` : ''}`} />`}
       ${hr != null && html`<${Stat} label="FC mitjana" value=${U.fmt(hr, 0)} unit="bpm" sub=${U.num(f.hrMax) != null ? `Màxima ${U.fmt(U.num(f.hrMax), 0)} bpm` : ''} />`}
     </div>
     ${wl && html`<ul class="ssum-wl">${WELLNESS.map((q) => {

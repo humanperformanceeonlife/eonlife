@@ -100,6 +100,7 @@ function PatientSummary({ p, sessions, assessments }) {
     </div>
   </section>
   ${sessions.some((x) => x.feedback && (x.feedback.rpe || x.feedback.pain)) && html`<${RpeEvaCard} p=${p} sessions=${sessions} />`}
+  <${LactateTrendCard} p=${p} sessions=${sessions} />
   <div class="grid-2">
     <section class="card">
       <div class="card-head"><h2 class="h2">Propera sessió</h2>

@@ -177,7 +177,7 @@ function makeDemoData() {
     const s = { id: U.uid('S'), patientId: pid, date, number: numbers[pid], professional: prof, goal, pillar: '',
       status: done ? 'feta' : 'planificada',
       wellness: done ? { fatigue: String(fb.energy || 4), sleep: String(fb.sleep || 4), soreness: String(fb.painPre ? 3 : 4), stress: '4', mood: String(fb.energy >= 4 ? 4 : 3) } : {},
-      blocks: blocks(spec), feedback: done ? { rpe: String(fb.rpe), duration: String(fb.min), pain: String(fb.pain || 0), notes: fb.notes || '', decision: fb.decision || '' } : {},
+      blocks: blocks(spec), feedback: done ? { rpe: String(fb.rpe), duration: String(fb.min), pain: String(fb.pain || 0), notes: fb.notes || '', decision: fb.decision || '', ...(fb.lactate ? { lactate: fb.lactate.map(([moment, mmol, note]) => ({ k: U.uid('L'), moment, mmol: String(mmol), note: note || '' })) } : {}) } : {},
       createdAt: `${date}T08:00:00.000Z` };
     if (done) for (const b of s.blocks) for (const it of b.items) it.done = true;
     db.sessions[s.id] = s;
@@ -217,6 +217,9 @@ function makeDemoData() {
           sleep: 3 + ((k + w) % 3), energy: 3 + (k % 3), painPre: pain >= 2 ? 1 : 0,
           notes: kneeDay && w === 1 ? 'Molèstia lleu al genoll dret en el split squat (2/10). Es redueix recorregut.' : deload ? 'Setmana de descàrrega.' : '',
           decision: kneeDay ? `Pujar a ${U.fmt(sq + 1.5)} kg al back squat si manté RIR 2.` : 'Mantenir càrregues i prioritzar la tècnica de l\'RDL.',
+          // Dia de maluc (no de descàrrega), a partir de la 3a setmana: intervals a la bicicleta en acabar i lactat amb el
+          // Lactate Pro 2; per al mateix treball, el pic baixa a mesura que millora.
+          lactate: !kneeDay && !deload && w >= 2 ? [['rest', U.round(1.1 + (w % 3) * 0.1, 1)], ['int', U.round(6.9 - (w - 2) * 0.22, 1), '6 × 2 min a la bici'], ['rec3', U.round(5.2 - (w - 2) * 0.25, 1)]] : null,
         });
       }
       k++;
