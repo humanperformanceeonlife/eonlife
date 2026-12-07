@@ -96,13 +96,23 @@ function SessionEditor({ id }) {
   // Abans de marcar-la com a feta es confirma qui l'ha feta (markSessionDone, 13-shared.js).
   const markDone = () => markSessionDone(s);
   const setStatus = (v) => { if (v === 'feta' && s.status !== 'feta') markDone(); else set('status')(v); };
+  // Canviar el nom (l'objectiu, que és el que surt al calendari), també si la sessió ja està feta.
+  const rename = async () => {
+    const v = await UI.prompt({ title: 'Canvia el nom de la sessió', label: 'Nom de la sessió (el que surt al calendari)', value: s.goal || '',
+      placeholder: 'p. ex. Força de tren inferior · dominant de genoll' });
+    if (v == null || v === (s.goal || '')) return;
+    set('goal')(v);
+    UI.toast('Nom de la sessió canviat.');
+  };
   const leave = () => { Sync.flush(s.patientId); PdfSync.flush(s.patientId); go('client', s.patientId, 'sessions'); };
 
   return html`<div class="page page-edit">
     <div class="editbar">
       <${Btn} variant="ghost" icon="back" title="Torna a la fitxa del pacient" onClick=${leave} />
       <div class="editbar-title">
-        <strong role="heading" aria-level="1">Sessió ${s.number || ''}</strong>
+        <div class="editbar-head"><strong role="heading" aria-level="1">Sessió ${s.number || ''}</strong>
+          <button type="button" class="editbar-name" onClick=${rename} title="Canvia el nom de la sessió (també si ja està feta)">
+            <b>${s.goal || 'Posa-li nom'}</b><${Icon} name="edit" size=${14} /></button></div>
         <span>${p ? U.fullName(p) : ''} · ${U.fmtDateLong(s.date)}</span>
       </div>
       ${s.planId && Store.get('templates', s.planId) && html`<button type="button" class="pill pill-neutral plan-pill" onClick=${() => go('pla', s.planId, s.planN)}
@@ -112,6 +122,7 @@ function SessionEditor({ id }) {
         options=${[{ v: 'planificada', label: 'Planificada' }, { v: 'feta', label: 'Feta', tone: 'ok' }]} />
       <${Btn} variant="primary" icon="play" onClick=${() => go('fitxa', s.id)}>Presenta</${Btn}>
       <${Menu} items=${[
+        { label: 'Canvia el nom de la sessió', icon: 'edit', onClick: rename },
         { label: 'Duplica la sessió', icon: 'copy', onClick: duplicate },
         { label: 'Aplica una plantilla de sessió', icon: 'layers', onClick: applyTemplate },
         { label: 'Aplica la càrrega suggerida a tota la sessió', icon: 'up', onClick: () => {
@@ -143,7 +154,7 @@ function SessionEditor({ id }) {
         <${Field} label="Nº de sessió" id="se-num"><${NumInput} id="se-num" value=${s.number} onValue=${set('number')} /></${Field}>
         <${Field} label="Professional" id="se-prof" class=${!s.professional && 'field-missing'} hint=${!s.professional ? 'Falta triar qui fa la sessió.' : ''}><${ProfSelect} id="se-prof" value=${s.professional} onValue=${(v) => { set('professional')(v); deviceProfessional(v); }} /></${Field}>
         <${Field} label="Pilar" id="se-pillar"><${Select} id="se-pillar" value=${s.pillar} onValue=${set('pillar')} options=${OPT.pillars} placeholder="—" /></${Field}>
-        <${Field} label="Objectiu de la sessió" id="se-goal" wide=${true}>
+        <${Field} label="Nom / objectiu de la sessió" id="se-goal" wide=${true}>
           <${TextInput} id="se-goal" value=${s.goal} onValue=${set('goal')} placeholder="p. ex. Força de tren inferior · dominant de genoll" />
         </${Field}>
       </div>
