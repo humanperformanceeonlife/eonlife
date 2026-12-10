@@ -45,7 +45,7 @@ const Evol = {
     return out;
   },
 
-  // Sessions amb alguna dada del pacient (RPE, dolor o wellness) dins del rang.
+  // Sessions amb alguna dada del pacient (RPE, dolor, wellness o lactat) dins del rang.
   sessions(sessions, { from = '', to = '' } = {}) {
     const rows = [];
     for (const s of U.sortBy((sessions || []).filter((x) => Evol.inRange(x.date, from, to)), (x) => `${x.date}#${String(U.num(x.number) || 0).padStart(4, '0')}`)) {
@@ -57,8 +57,9 @@ const Evol = {
         rpe: U.num(f.rpe), pain: U.num(f.pain), duration: U.num(f.duration), load: Calc.sessionLoad(s),
         wellness: wl && wl.total != null ? wl.total : null, wellnessAvg: wl ? wl.avg : null,
         items: Object.fromEntries(WELLNESS.map((q) => [q.k, U.num(w[q.k])])),
+        lactate: (Lac.summary(s) || {}).peak ?? null, lactateRest: (Lac.summary(s) || {}).rest ?? null,
       };
-      if (row.rpe != null || row.pain != null || wl) rows.push(row);
+      if (row.rpe != null || row.pain != null || wl || row.lactate != null) rows.push(row);
     }
     const stat = (k) => {
       const vals = rows.map((r) => r[k]).filter((x) => x != null);
@@ -71,7 +72,7 @@ const Evol = {
         trend: vals.length >= 4 ? avg(vals.slice(half)) - avg(vals.slice(0, half)) : null,
       };
     };
-    return { rows, rpe: stat('rpe'), pain: stat('pain'), wellness: stat('wellness'), load: stat('load'),
+    return { rows, rpe: stat('rpe'), pain: stat('pain'), wellness: stat('wellness'), load: stat('load'), lactate: stat('lactate'),
       weeks: Evol.groups(rows, 'week'), months: Evol.groups(rows, 'month') };
   },
 
@@ -88,6 +89,7 @@ const Evol = {
     return [...map.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([key, list]) => ({
       key, n: list.length, rpe: avg(vals(list, 'rpe')), pain: avg(vals(list, 'pain')), wellness: avg(vals(list, 'wellness')),
       load: vals(list, 'load').length ? vals(list, 'load').reduce((a, b) => a + b, 0) : null,
+      lactate: avg(vals(list, 'lactate')),
     }));
   },
 };

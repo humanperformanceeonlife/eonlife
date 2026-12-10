@@ -54,7 +54,8 @@ function Legend({ items }) {
 // Evolució en el temps (una o dues sèries: p. ex. dreta i esquerra).
 // yMin / yMax: escala fixa (p. ex. RPE 0–10). L'SVG s'escala amb el contenidor (PDF de l'informe).
 // pointLabels: el valor escrit sobre cada punt (per llegir-lo exacte a l'informe i al PDF).
-function LineChart({ series, unit = '', height = 220, decimals = 1, ariaLabel, yMin, yMax, pointLabels }) {
+// refs: línies de referència horitzontals discontínues [{ y, label }] (p. ex. els llindars de lactat de 2 i 4 mmol/L).
+function LineChart({ series, unit = '', height = 220, decimals = 1, ariaLabel, yMin, yMax, pointLabels, refs = [] }) {
   const [ref, W] = useWidth();
   const [hover, setHover] = useState(null);
   const col = useCssColors(ref, ['--grid', '--axis', '--ink', '--ink-2', '--surface', '--line-2', ...series.map((s) => (/^var\((--[\w-]+)\)$/.exec(s.color) || [])[1]).filter(Boolean)]);
@@ -99,6 +100,8 @@ function LineChart({ series, unit = '', height = 220, decimals = 1, ariaLabel, y
       ${ticks.map((t) => html`<g><line x1=${padL} x2=${padL + iw} y1=${sy(t)} y2=${sy(t)} class="grid" stroke=${col('var(--grid)')} stroke-width="1" />
         <text x=${padL - 8} y=${sy(t) + 4} text-anchor="end" class="axis" fill=${col('var(--axis)')} font-size="11.5">${fmtY(t)}</text></g>`)}
       ${xLabels.map((t) => html`<text x=${sx(t)} y=${H - 8} text-anchor="middle" class="axis" fill=${col('var(--axis)')} font-size="11.5">${U.fmtDateShort(t)}${times.length > 1 && U.parse(times[0]).getFullYear() !== U.parse(times[times.length - 1]).getFullYear() ? ` ${t.slice(2, 4)}` : ''}</text>`)}
+      ${refs.filter((r) => r.y >= lo && r.y <= hi).map((r) => html`<g class="chart-ref"><line x1=${padL} x2=${padL + iw} y1=${sy(r.y)} y2=${sy(r.y)} stroke=${col('var(--axis)')} stroke-width="1" stroke-dasharray="5 4" />
+        ${r.label && html`<text x=${padL + 4} y=${sy(r.y) - 4} fill=${col('var(--axis)')} font-size="10.5">${r.label}</text>`}</g>`)}
       ${hover && html`<line x1=${hx} x2=${hx} y1=${padT} y2=${padT + ih} class="crosshair" />`}
       ${clean.map((s) => html`<g>
         <path d=${s.points.map((p, i) => `${i ? 'L' : 'M'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join('')} fill="none" stroke=${col(s.color)} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />

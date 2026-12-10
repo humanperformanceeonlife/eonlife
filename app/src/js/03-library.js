@@ -588,6 +588,126 @@ const SEED_EXERCISES = (() => {
   add('X-CND-05', 'acc', 'SkiErg · intervals', 'Condicionament', 'SkiErg', { ...TAB, pic: 'skierg', muscles: ['Dorsal', 'Tríceps', 'Core', 'GMax'], reps: '6 × 250 m', rest: '1\'',
     materials: ['SkiErg'], cues: 'Intervals: 250 m forts i 1\' suau. Estirada llarga amb tot el cos i recuperació relaxada.' });
 
+  // ── TRX (entrenament en suspensió): el pes corporal i la inclinació del cos fan la càrrega. Més inclinat (peus més
+  // a prop de l'ancoratge, o més lluny en els d'empenta) = més difícil. Famílies: rem, empenta, squat, estocada,
+  // isquiotibials, core i espatlla. Les cintes es dibuixen des de les mans o des dels peus (trx a la postura). ──
+  const TR = 'TRX';
+  const trx = (n, block, name, cat, extra) => add(`X-TRX-${String(n).padStart(2, '0')}`, block, name, cat, TR,
+    { materials: [TR], sets: '3', ...extra, aka: ['TRX, suspensión, suspension trainer', extra.aka].filter(Boolean).join(', ') });
+  // Rem (tracció horitzontal)
+  trx(1, 'act', 'Retracció escapular amb TRX', 'Tracció', { pos: 'Bp', gm: 'Escàpula', muscles: ['Trapezi', 'Dorsal'], reps: '12', pic: 'trx_scap_row',
+    family: 'TRX · rem', level: '1', aka: 'Scapular row, retracción escapular',
+    cues: 'Inclinat enrere amb els braços estirats. Sense doblegar els colzes, junta les escàpules perquè el pit pugi uns centímetres i torna a baixar a poc a poc.' });
+  trx(2, 'for', 'Rem amb TRX', 'Tracció', { pos: 'Bp', gm: 'Dorsal', muscles: ['Bíceps', 'Escàpula', 'Core'], reps: '10', intensity: 'RIR 2', rest: '90 s', pic: 'inverted_row',
+    family: 'TRX · rem', level: '2', aka: 'TRX row, remo TRX',
+    cues: 'Cos en planxa i inclinat enrere, palmells mirant-se. Porta les mans al costat del pit amb els colzes a prop del cos. Més a prop de l\'ancoratge, més difícil.' });
+  trx(3, 'for', 'Rem a una mà amb TRX', 'Tracció', { pos: 'Bp', lat: 'UL', gm: 'Dorsal', muscles: ['Bíceps', 'Core', 'Oblics'], reps: '8/costat', intensity: 'RIR 2', rest: '90 s', pic: 'trx_row_one',
+    family: 'TRX · rem', level: '3', aka: 'Single-arm row, remo a una mano',
+    cues: 'Les dues nanses en una mà. Rema sense que el tronc giri: espatlles i maluc quadrats cap a l\'ancoratge. L\'altre braç estirat al costat.' });
+  trx(4, 'for', 'Power pull amb TRX', 'Tracció', { pos: 'Bp', lat: 'UL', gm: 'Dorsal', muscles: ['Oblics', 'Core', 'Escàpula'], reps: '8/costat', intensity: 'RIR 2', rest: '90 s', pic: 'trx_power_pull',
+    family: 'TRX · rem', level: '4', aka: 'Power pull, remo con rotación',
+    cues: 'Rem a una mà amb rotació: baixa obrint el tronc i l\'altre braç cap enrere, i puja girant cap a l\'ancoratge mentre estires el braç lliure cap a les cintes.' });
+  // Empenta horitzontal
+  trx(5, 'for', 'Press de pit amb TRX', 'Empenta', { pos: 'Bp', gm: 'Pectoral', muscles: ['Tríceps', 'Deltoides', 'Core'], reps: '10', intensity: 'RIR 2', rest: '90 s', pic: 'trx_press',
+    family: 'TRX · empenta', level: '1', aka: 'Chest press, press de pecho',
+    cues: 'D\'esquena a l\'ancoratge, cos en planxa inclinat endavant. Baixa el pit entre les mans amb els colzes a 45° i empeny fins a estirar els braços. Peus més enrere, més difícil.' });
+  trx(6, 'for', 'Flexions amb els peus al TRX', 'Empenta', { pos: 'Dp', gm: 'Pectoral', muscles: ['Tríceps', 'Core'], reps: '8', intensity: 'RIR 2', rest: '90 s', pic: 'pushup', trx: 'feet',
+    family: 'TRX · empenta', level: '2', aka: 'Suspended push-up, flexiones con pies en TRX',
+    cues: 'Peus als bressols i mans a terra sota les espatlles. Cos en línia (gluti i abdomen actius): baixa el pit fins a prop de terra sense que el maluc caigui.' });
+  trx(7, 'acc', 'Atomic push-up amb TRX', 'Empenta', { pos: 'Dp', gm: 'Pectoral', muscles: ['Core', 'Flexors de maluc', 'Tríceps'], reps: '8', intensity: 'RIR 2', pic: 'plank_tuck', trx: 'feet',
+    family: 'TRX · empenta', level: '3', aka: 'Atomic push-up',
+    cues: 'Peus als bressols: fes una flexió i, en pujar, porta els genolls al pit sense moure les mans. Torna a estirar les cames amb el cos en línia.' });
+  // Squat i estocada
+  trx(8, 'for', 'Squat amb TRX', 'Dominant de genoll', { pos: 'Bp', gm: 'Quàdriceps', muscles: ['GMax'], reps: '12', intensity: 'RIR 2', pic: 'trx_squat',
+    family: 'TRX · squat', level: '1', aka: 'Assisted squat, sentadilla asistida',
+    cues: 'De cara a l\'ancoratge amb els braços estirats. Seu enrere amb el tronc dret i els talons a terra; les cintes ajuden, però les cames fan la feina.' });
+  trx(9, 'for', 'Squat a una cama amb TRX', 'Dominant de genoll', { pos: 'Bp', lat: 'UL', gm: 'Quàdriceps', muscles: ['GMax', 'GMed'], reps: '6/cama', intensity: 'RIR 2', pic: 'trx_pistol',
+    family: 'TRX · squat', level: '2', aka: 'Single-leg squat, pistol asistida, sentadilla a una pierna',
+    cues: 'Una cama endavant sense tocar terra. Baixa amb el genoll alineat amb el peu i el taló a terra; estira les cintes només el que calgui per pujar.' });
+  trx(10, 'for', 'Estocada enrere amb TRX', 'Dominant de genoll', { pos: 'Bp', lat: 'UL', gm: 'Quàdriceps', muscles: ['GMax', 'GMed'], reps: '8/cama', intensity: 'RIR 2', pic: 'trx_split',
+    family: 'TRX · estocada', level: '1', aka: 'Assisted reverse lunge, zancada asistida',
+    cues: 'De cara a l\'ancoratge. Fes un pas enrere i baixa fins que el genoll de darrere gairebé toqui terra; tronc dret i genoll de davant sobre el peu.' });
+  trx(11, 'for', 'Estocada búlgara amb el peu al TRX', 'Dominant de genoll', { pos: 'Bp', lat: 'UL', gm: 'Quàdriceps', muscles: ['GMax', 'Flexors de maluc'], reps: '8/cama', intensity: 'RIR 2', pic: 'trx_split_ss',
+    family: 'TRX · estocada', level: '2', aka: 'Suspended lunge, zancada búlgara suspendida',
+    cues: 'D\'esquena a l\'ancoratge amb l\'empenya d\'un peu al bressol. Baixa recte deixant anar el peu enrere; el pes a la cama de davant i el genoll sobre el peu.' });
+  // Isquiotibials i cadena posterior
+  trx(12, 'acc', 'Pont de glutis amb els talons al TRX', 'Dominant de maluc', { pos: 'Ds', gm: 'GMax', muscles: ['Isquiotibials', 'Core'], reps: '12', pic: 'trx_bridge',
+    family: 'TRX · isquiotibials', level: '1', aka: 'Hip press, puente de glúteo en TRX',
+    cues: 'Estirat sota l\'ancoratge amb els talons als bressols i els genolls a 90°. Puja el maluc fins a fer una línia d\'espatlles a genolls i baixa a poc a poc.' });
+  trx(13, 'for', 'Curl femoral amb TRX', 'Dominant de maluc', { pos: 'Ds', gm: 'Isquiotibials', muscles: ['GMax', 'Core'], reps: '10', intensity: 'RIR 2', pic: 'slide_curl', trx: 'feet',
+    family: 'TRX · isquiotibials', level: '2', aka: 'Hamstring curl, curl femoral en TRX',
+    cues: 'Talons als bressols i maluc amunt. Porta els talons cap al gluti sense que el maluc baixi i torna a estirar les cames a poc a poc.' });
+  trx(14, 'for', 'Curl femoral a una cama amb TRX', 'Dominant de maluc', { pos: 'Ds', lat: 'UL', gm: 'Isquiotibials', muscles: ['GMax', 'Core'], reps: '6/cama', intensity: 'RIR 2', pic: 'trx_curl_sl',
+    family: 'TRX · isquiotibials', level: '3', aka: 'Single-leg hamstring curl',
+    cues: 'Un taló al bressol i l\'altra cama amunt. Maluc alt i quiet mentre portes el taló cap al gluti; baixa en 3 segons.' });
+  trx(15, 'for', 'Pes mort a una cama amb TRX', 'Dominant de maluc', { pos: 'Bp', lat: 'UL', gm: 'Isquiotibials', muscles: ['GMax', 'GMed', 'Core'], reps: '8/cama', intensity: 'RIR 2', pic: 'trx_hinge_sl',
+    aka: 'Assisted single-leg RDL, peso muerto a una pierna asistido',
+    cues: 'De cara a l\'ancoratge amb les cintes a les mans. Inclina el tronc endavant mentre la cama de darrere puja; maluc quadrat i esquena recta.' });
+  // Core
+  trx(16, 'act', 'Fallout amb TRX', 'Core · antiextensió', { pos: 'Bp', gm: 'Core', muscles: ['Dorsal', 'Deltoides'], reps: '8', pic: 'trx_fallout',
+    family: 'TRX · core antiextensió', level: '1', aka: 'Fallout, rollout de pie',
+    cues: 'D\'esquena a l\'ancoratge, braços estirats. Deixa caure el cos endavant portant els braços per sobre del cap sense arquejar l\'esquena i torna amunt.' });
+  trx(17, 'act', 'Planxa amb els peus al TRX', 'Core · antiextensió', { pos: 'Dp', gm: 'Core', cont: 'ISO', reps: '30 s', pic: 'plank', trx: 'feet',
+    family: 'TRX · core antiextensió', level: '2', aka: 'Suspended plank, plancha suspendida',
+    cues: 'Peus als bressols i colzes sota les espatlles. Cos en línia amb gluti i abdomen actius; que les cintes no es moguin.' });
+  trx(18, 'acc', 'Body saw amb TRX', 'Core · antiextensió', { pos: 'Dp', gm: 'Core', muscles: ['Deltoides'], reps: '10', pic: 'body_saw', trx: 'feet',
+    family: 'TRX · core antiextensió', level: '3', aka: 'Body saw',
+    cues: 'Planxa sobre colzes amb els peus als bressols. Desplaça el cos endavant i enrere des de les espatlles sense que el maluc pugi ni caigui.' });
+  trx(19, 'act', 'Planxa lateral amb els peus al TRX', 'Core · antiflexió lateral', { pos: 'Dl', lat: 'UL', gm: 'Oblics', muscles: ['Core', 'GMed'], cont: 'ISO', reps: '20 s/costat', pic: 'side_plank', trx: 'feet',
+    aka: 'Suspended side plank, plancha lateral suspendida',
+    cues: 'Peus un sobre l\'altre als bressols i colze sota l\'espatlla. Maluc amunt i cos en línia; aguanta sense girar.' });
+  trx(20, 'acc', 'Knee tuck amb TRX', 'Core · flexió', { pos: 'Dp', gm: 'Core', muscles: ['Flexors de maluc'], reps: '10', pic: 'plank_tuck', trx: 'feet',
+    family: 'TRX · core flexió', level: '1', aka: 'Knee tuck, crunch en TRX',
+    cues: 'Planxa de braços estirats amb els peus als bressols. Porta els genolls al pit arrodonint una mica l\'esquena i torna a la planxa sense que el maluc caigui.' });
+  trx(21, 'acc', 'Pike amb TRX', 'Core · flexió', { pos: 'Dp', gm: 'Core', muscles: ['Flexors de maluc', 'Deltoides'], reps: '8', pic: 'trx_pike', trx: 'feet',
+    family: 'TRX · core flexió', level: '2', aka: 'Pike',
+    cues: 'Des de la planxa amb els peus als bressols, puja el maluc cap amunt amb les cames estirades fins a fer una V invertida. Espatlles sobre les mans.' });
+  trx(22, 'acc', 'Crunch oblic amb TRX', 'Core · rotació', { pos: 'Dp', gm: 'Oblics', muscles: ['Core'], lat: 'UL', reps: '8/costat', pic: 'plank_tuck', trx: 'feet',
+    aka: 'Oblique crunch, crunch oblicuo en TRX',
+    cues: 'Com el knee tuck, però porta els genolls cap a un colze i després cap a l\'altre. Espatlles quietes sobre les mans.' });
+  trx(23, 'acc', 'Mountain climber amb TRX', 'Core · condicionament', { pos: 'Dp', gm: 'Core', muscles: ['Flexors de maluc', 'Global'], reps: '20 s', rest: '40 s', pic: 'climber', trx: 'feet',
+    aka: 'Mountain climber suspendido',
+    cues: 'Planxa de braços estirats amb els peus als bressols. Alterna els genolls cap al pit a ritme viu sense que el maluc boti ni les cintes es balancegin.' });
+  // Espatlla i braços
+  trx(24, 'act', 'T-fly amb TRX', 'Espatlla', { pos: 'Bp', gm: 'Deltoides', muscles: ['Escàpula', 'Trapezi'], reps: '12', pic: 'trx_tfly',
+    family: 'TRX · espatlla', level: '1', aka: 'T-fly, reverse fly, aperturas posteriores',
+    cues: 'Inclinat enrere amb els braços estirats davant. Obre els braços en creu fins a l\'altura de les espatlles juntant les escàpules; colzes gairebé estirats.' });
+  trx(25, 'act', 'Y-fly amb TRX', 'Espatlla', { pos: 'Bp', gm: 'Deltoides', muscles: ['Escàpula', 'Trapezi', 'Manegot rotador'], reps: '10', pic: 'trx_yfly',
+    family: 'TRX · espatlla', level: '2', aka: 'Y-fly, Y-raise',
+    cues: 'Inclinat enrere amb els braços estirats davant. Puja els braços en forma de Y per sobre del cap amb els polzes amunt, sense arquejar l\'esquena.' });
+  trx(26, 'acc', 'Face pull amb TRX', 'Espatlla', { pos: 'Bp', gm: 'Deltoides', muscles: ['Manegot rotador', 'Escàpula'], reps: '12', pic: 'face_pull',
+    aka: 'Face pull, high row',
+    cues: 'Inclinat enrere, braços estirats. Porta les mans a banda i banda del cap amb els colzes alts i obre el pit; acaba amb els avantbraços verticals.' });
+  trx(27, 'acc', 'Curl de bíceps amb TRX', 'Tren superior', { pos: 'Bp', gm: 'Bíceps', muscles: ['Avantbraç'], reps: '12', intensity: 'RIR 2', pic: 'trx_biceps',
+    aka: 'TRX biceps curl, curl de bíceps en TRX',
+    cues: 'Inclinat enrere amb els palmells amunt. Doblega només els colzes i porta les mans cap al front; els colzes no baixen. Torna a poc a poc.' });
+  trx(28, 'acc', 'Extensió de tríceps amb TRX', 'Tren superior', { pos: 'Bp', gm: 'Tríceps', muscles: ['Core'], reps: '12', intensity: 'RIR 2', pic: 'trx_triceps',
+    aka: 'TRX triceps press, extensión de tríceps en TRX',
+    cues: 'D\'esquena a l\'ancoratge, cos en planxa. Doblega els colzes portant les mans darrere del cap i estira els braços. Els colzes miren endavant.' });
+  // Potència
+  trx(29, 'pot', 'Squat amb salt amb TRX', 'Salt vertical', { pos: 'Bp', gm: 'Quàdriceps', muscles: ['GMax', 'Bessons i soli'], reps: '6', intensity: 'Màxima intenció', rest: '90 s', pic: 'trx_jump',
+    family: 'TRX · squat', level: '3', aka: 'Squat jump, sentadilla con salto asistida',
+    cues: 'Squat amb les cintes i salt explosiu amunt. Aterra suau amb els genolls alineats i torna a baixar; les cintes donen estabilitat, no impuls.' });
+  trx(30, 'pot', 'Sprinter start amb TRX', 'Potència · carrera', { pos: 'Bp', lat: 'UL', gm: 'Flexors de maluc', muscles: ['GMax', 'Quàdriceps', 'Core'], reps: '6/cama', intensity: 'Màxima intenció', rest: '60 s', pic: 'trx_sprinter',
+    aka: 'Sprinter start, salida de velocista',
+    cues: 'D\'esquena a l\'ancoratge amb les nanses a les espatlles i el cos inclinat. Porta el genoll endavant i amunt de forma explosiva i torna a la posició de sortida.' });
+  // Mobilitat i tornada a la calma
+  trx(31, 'mob', 'Squat profund amb TRX', 'Maluc', { pos: 'Bp', gm: 'Flexors de maluc', muscles: ['Adductors', 'Bessons i soli'], reps: '30 s', pic: 'trx_squat', sets: '2',
+    aka: 'Deep squat hold, sentadilla profunda asistida',
+    cues: 'Agafa les cintes i baixa a l\'squat més profund que puguis amb el tronc dret i els talons a terra. Aguanta respirant i empeny els genolls cap a fora.' });
+  trx(32, 'cal', 'Estirament de pectoral amb TRX', 'Estirament', { pos: 'Bp', lat: 'UL', gm: 'Pectoral', muscles: ['Deltoides'], reps: '30 s/costat', pic: 'trx_chest_stretch', sets: '1',
+    aka: 'Chest stretch, estiramiento de pectoral',
+    cues: 'D\'esquena a l\'ancoratge amb una nansa a la mà i el braç estirat enrere a l\'altura de l\'espatlla. Fes un pas endavant fins a notar l\'estirament.' });
+  trx(33, 'cal', 'Estirament de dorsal amb TRX', 'Estirament', { pos: 'Bp', gm: 'Dorsal', muscles: ['Lumbar'], reps: '30 s', pic: 'trx_lat_stretch', sets: '1',
+    aka: 'Lat stretch, estiramiento de dorsal',
+    cues: 'Agafa les cintes amb els braços estirats i seu enrere deixant que el pit baixi entre els braços. Per estirar un costat, gira lleument el tronc.' });
+  trx(34, 'cal', 'Estirament d\'isquiotibials amb TRX', 'Estirament', { pos: 'Ds', lat: 'UL', gm: 'Isquiotibials', muscles: ['Bessons i soli'], reps: '30 s/cama', pic: 'trx_ham_stretch', sets: '1',
+    aka: 'Hamstring stretch, estiramiento de isquiotibiales',
+    cues: 'Estirat sota l\'ancoratge amb un taló al bressol. Acosta la cama estirada cap a tu fins a notar l\'estirament; l\'altra cama estirada a terra.' });
+  trx(35, 'cal', 'Estirament de flexors de maluc amb TRX', 'Estirament', { pos: 'Bp', lat: 'UL', gm: 'Flexors de maluc', muscles: ['Quàdriceps'], reps: '30 s/costat', pic: 'trx_split_ss', sets: '1',
+    aka: 'Suspended hip flexor stretch, estiramiento de psoas',
+    cues: 'Peu de darrere al bressol i baixa en estocada amb el tronc dret. Contrau el gluti de la cama de darrere fins a notar l\'estirament davant del maluc.' });
+
   // ── Rem ergòmetre (p. ex. Titanium Rower XL, resistència d'aire i magnètica): tècnica, resistència aeròbica,
   // intervals, potència i test. Monitor: watts, ritme per 500 m (split), palades per minut i calories. ──
   const RW = 'Rem ergòmetre';

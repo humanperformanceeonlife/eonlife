@@ -633,6 +633,26 @@ test('rem ergòmetre: exercicis de tècnica, resistència, potència i test, amb
   assert.ok(P.exercisePicSvg(rw[0], null, 'start').includes('pkz'), 'el volant de la màquina');
 });
 
+test('TRX: 35 exercicis per a tots els blocs, amb famílies de progressió i les cintes des de les mans o els peus', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/js/15-pics-poses.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/js/15-pics.js', import.meta.url), 'utf8');
+  const { SEED_EXERCISES, Store } = loadCore();
+  const tr = SEED_EXERCISES.filter((e) => e.id.startsWith('X-TRX-'));
+  assert.equal(tr.length, 35);
+  assert.ok(tr.every((e) => e.material === 'TRX' && e.gm && e.cues && e.cues.length <= 200 && e.pic && /TRX/.test(e.aka)));
+  assert.equal(new Set(tr.map((e) => e.block)).size, 6, 'hi ha exercicis de TRX a tots els blocs');
+  assert.equal(Array.from(Store.ladder('TRX · rem'), (e) => e.id).join(), 'X-TRX-01,X-TRX-02,X-TRX-03,X-TRX-04');
+  const P = new Function('U', `${src}\nreturn { PICS, picKeyOf, picGearOf, exercisePicSvg };`)(U);
+  assert.ok(tr.every((e) => P.PICS[e.pic]), 'cada exercici té una postura que existeix');
+  const gear = (id) => { const e = tr.find((x) => x.id === id); return P.picGearOf(e, P.picKeyOf(e)); };
+  assert.equal(gear('X-TRX-02').at, 'hands');
+  assert.equal(gear('X-TRX-05').at, 'back');
+  assert.equal(gear('X-TRX-17').at, 'feet');
+  assert.equal(gear('X-TRX-11').at, 'footL');
+  const svg = P.exercisePicSvg(tr.find((x) => x.id === 'X-TRX-17'));
+  assert.ok(svg.includes('pml') && !/NaN/.test(svg), 'les cintes es dibuixen');
+});
+
 test('press militar a una mà amb mig genoll', () => {
   const { SEED_EXERCISES } = loadCore();
   const e = SEED_EXERCISES.find((x) => x.id === 'X-FOR-91');

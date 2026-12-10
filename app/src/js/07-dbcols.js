@@ -229,6 +229,7 @@ const DB = (() => {
       { id: 'hrva', group: 'Wellness', label: 'HRV en repòs', unit: 'ms', kind: 'num', dec: 0, get: (r) => num((r.s.wellness || {}).hrvA) },
       { id: 'hravg', group: 'Tancament', label: 'FC mitjana', unit: 'bpm', kind: 'num', dec: 0, get: (r) => num((r.s.feedback || {}).hrAvg) },
       { id: 'hrmax', group: 'Tancament', label: 'FC màx.', unit: 'bpm', kind: 'num', dec: 0, get: (r) => num((r.s.feedback || {}).hrMax) },
+      { id: 'lacpeak', group: 'Tancament', label: 'Lactat pic', unit: 'mmol/L', kind: 'num', dec: 1, get: (r) => { const x = Lac.summary(r.s); return x ? x.peak : null; }, tone: (r, v) => (v != null && v >= 8 ? 'bad' : '') },
       { id: 'rpe', group: 'Tancament', label: 'RPE', kind: 'num', dec: 0, get: (r) => num((r.s.feedback || {}).rpe) },
       { id: 'min', group: 'Tancament', label: 'Minuts', kind: 'num', dec: 0, get: (r) => num((r.s.feedback || {}).duration) },
       { id: 'load', group: 'Tancament', label: 'Càrrega', unit: 'UA', kind: 'num', dec: 0, get: (r) => Calc.sessionLoad(r.s) },
