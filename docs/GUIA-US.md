@@ -317,6 +317,14 @@ sessió o fent la del pla, també només hi passen els blocs que tenen alguna co
   A *Rem ergòmetre* hi ha 10 exercicis per a la màquina de rem (p. ex. Titanium Rower XL): escalfament tècnic, només
   braços, només cames, ritme continu, intervals de 500 m, piràmide, Tabata, sprints de potència, test de 2.000 m i
   tornada a la calma, amb el dibuix de la màquina (seient que llisca, volant i monitor).
+  A *TRX* hi ha 35 exercicis d'entrenament en suspensió per a tots els blocs, amb famílies de progressió: **rem**
+  (retracció escapular → rem → rem a una mà → power pull), **empenta** (press de pit → flexions amb els peus al TRX →
+  atomic push-up), **squat** (squat → squat a una cama → squat amb salt), **estocada** (enrere → búlgara amb el peu al
+  TRX), **isquiotibials** (pont amb els talons → curl femoral → curl a una cama), **core** (fallout → planxa → body saw, i
+  knee tuck → pike) i **espatlla** (T-fly → Y-fly). També el pes mort a una cama, la planxa lateral, el crunch oblic, el
+  mountain climber, el face pull, bíceps, tríceps, el sprinter start, l'squat profund i 4 estiraments (pectoral, dorsal,
+  isquiotibials i flexors de maluc). La intensitat es regula amb la inclinació del cos. Al dibuix, les cintes surten de
+  les mans o dels peus segons l'exercici. Es troben també cercant «TRX» o «suspensión».
   A dalt hi ha el cercador (nom, múscul, material o el nom en anglès de l'app de Technogym) i *Tots els blocs*. A Força principal i Accessoris surten els
   exercicis de tots dos blocs. **Exercici en blanc** és per escriure'n un que no és a la biblioteca.
   S'omplen sols el material, la contracció (CON/ECC/ISO), la posició (Bp, Ds…), la lateralitat (BL/UL) i la

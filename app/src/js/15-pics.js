@@ -640,9 +640,25 @@ function picCone2(Q, P) {
   return out;
 }
 
+// Cintes del TRX fins a l'ancoratge (a dalt): at = 'hands' (les dues mans, ancoratge al davant), 'hand' (una mà),
+// 'back' / 'handBack' (ancoratge al darrere: press, sprinter start, estiraments), 'center' (de cara: Y, T i W),
+// 'feet' (els dos peus als bressols), 'footR' / 'footL' (un peu: la cama dreta, l, o l'esquerra, m), 'foot' (el més alt)
+// o 'footLow' (el més baix).
+function picTrx2(Q, at = 'hands') {
+  const line = (p, a) => ({ t: 'line', pts2: [p, a], w: 1.3, cls: 'pml' });
+  const cradle = (p) => ({ t: 'ball', c2: p, r: 1.3, cls: 'pmh' });
+  const hi = Q.fR[1] <= Q.fL[1] ? Q.fR : Q.fL, lo = hi === Q.fR ? Q.fL : Q.fR;
+  if (at === 'feet') return [Q.fR, Q.fL].flatMap((f) => [line(f, [Math.min(96, f[0] + 3), 3]), cradle(f)]);
+  if (/^foot/.test(at)) { const f = at === 'footR' ? Q.fR : at === 'footL' ? Q.fL : at === 'foot' ? hi : lo; return [line(f, [Math.max(4, f[0] - 3), 3]), cradle(f)]; }
+  if (at === 'center') return [Q.hR, Q.hL].map((h) => line(h, [50, 3]));
+  const back = at === 'back' || at === 'handBack';
+  const hands = at === 'hand' || at === 'handBack' ? [Q.hR] : [Q.hR, Q.hL];
+  return hands.map((h) => line(h, [back ? Math.max(4, h[0] - 26) : Math.min(96, h[0] + 26), 3]));
+}
+
 function picGear2(Q, P, g) {
   if (g && g.kind === 'cone' && typeof P.pull === 'string') return picCone2(Q, P);
-  if (g && g.kind === 'trx') return [Q.hR, Q.hL].map((h) => ({ t: 'line', pts2: [h, [Math.min(96, h[0] + 26), 3]], w: 1.3, cls: 'pml' }));
+  if (g && g.kind === 'trx') return picTrx2(Q, g.at);
   if (!g || typeof P.pull !== 'string' || !(g.kind === 'cable' || g.kind === 'band') || (P.grip || 'hands') === 'none') return [];
   const grip = P.grip || 'hands';
   const h = grip === 'chest' ? [(Q.hR[0] + Q.hL[0]) / 2, (Q.hR[1] + Q.hL[1]) / 2] : Q.hR;
@@ -1015,7 +1031,8 @@ function picGearOf(e, key) {
   const lower = !P.grip || P.band;
   if (/^vor/.test(key)) return { kind: 'card' };
   if (P.gearKind) return { kind: P.gearKind }; // la postura diu quin material es dibuixa (p. ex. una barra lleugera, sense discs)
-  if (/trx/.test(m + ' ' + t)) return { kind: 'trx' };
+  // TRX: d'on surten les cintes (e.trx de l'exercici o P.trx de la postura; per defecte, de les mans cap endavant)
+  if (/trx/.test(m + ' ' + t)) return { kind: 'trx', at: e.trx || P.trx || 'hands' };
   if (/landmine/.test(m + ' ' + t)) return { kind: 'landmine' };
   if (/loop band/.test(m) || at) return at || lower ? { kind: 'loop', at: at || P.band || 'knees' } : { kind: 'band' };
   if (/escala de coordinacio|escala d.agilitat|agility ladder/.test(m)) return { kind: 'ladder' };
